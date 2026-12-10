@@ -1,0 +1,236 @@
+media:
+  input: public/uploads
+  output: /uploads
+
+content:
+  - name: log
+    label: 日志 (Log)
+    type: collection
+    path: src/content/log
+    format: yaml-frontmatter
+    filename: "{year}-{month}-{day}-{primary}.md"
+    view:
+      fields: [title, date, kind, draft]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: 标题
+        type: string
+        required: true
+      - name: date
+        label: 日期
+        type: date
+        required: true
+        options:
+          format: "yyyy-MM-dd"
+      - name: kind
+        label: 类型
+        type: select
+        default: note
+        options:
+          values:
+            - { value: weekly, label: 周记 }
+            - { value: monthly, label: 月记 }
+            - { value: note, label: 随笔 }
+            - { value: life, label: 生活 }
+      - name: summary
+        label: 一句话摘要
+        type: string
+      - name: cover
+        label: 封面图（可选）
+        type: image
+      - name: tags
+        label: 标签
+        type: string
+        list: true
+      - name: draft
+        label: 存为草稿（不公开显示）
+        type: boolean
+        default: false
+      - name: body
+        label: 正文
+        type: rich-text
+        options:
+          format: markdown
+          switcher: true
+
+  - name: ideas
+    label: 想法 (Ideas)
+    type: collection
+    path: src/content/ideas
+    format: yaml-frontmatter
+    filename: "{primary}.md"
+    view:
+      fields: [title, status, date, draft]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: 标题
+        type: string
+        required: true
+      - name: summary
+        label: 一句话概述
+        type: string
+        required: true
+      - name: status
+        label: 阶段
+        type: select
+        required: true
+        default: seed
+        options:
+          values:
+            - { value: seed, label: "🌱 萌芽" }
+            - { value: growing, label: "🌿 生长中" }
+            - { value: shipped, label: "🚀 已落地" }
+            - { value: dropped, label: "○ 已归档" }
+      - name: date
+        label: 记录日期
+        type: date
+        required: true
+        options:
+          format: "yyyy-MM-dd"
+      - name: tags
+        label: 标签
+        type: string
+        list: true
+      - name: relatedWork
+        label: 关联作品文件名（可选，如 agentos）
+        type: string
+      - name: draft
+        label: 存为草稿（不公开显示）
+        type: boolean
+        default: false
+      - name: body
+        label: 正文
+        type: rich-text
+        options:
+          format: markdown
+          switcher: true
+
+  - name: works
+    label: 作品 (Works)
+    type: collection
+    path: src/content/works
+    format: yaml-frontmatter
+    filename: "{primary}.md"
+    view:
+      fields: [title, year, category, featured]
+      default:
+        sort: year
+        order: desc
+    fields:
+      - name: title
+        label: 作品名
+        type: string
+        required: true
+      - name: summary
+        label: 一句话简介
+        type: string
+        required: true
+      - name: highlight
+        label: 量化亮点（可选）
+        type: string
+      - name: role
+        label: 角色
+        type: string
+        required: true
+      - name: period
+        label: 时间段
+        type: string
+        required: true
+      - name: year
+        label: 排序年份
+        type: number
+        required: true
+      - name: category
+        label: 类别
+        type: select
+        default: product
+        options:
+          values:
+            - { value: work, label: 核心系统 }
+            - { value: opensource, label: 开源与实验 }
+            - { value: product, label: 独立产品 }
+            - { value: experiment, label: 实验原型 }
+      - name: stack
+        label: 技术栈
+        type: string
+        list: true
+      - name: cover
+        label: 展示图（可选）
+        type: image
+      - name: links
+        label: 外链
+        type: object
+        fields:
+          - name: demo
+            label: 演示地址
+            type: string
+          - name: repo
+            label: 源码地址
+            type: string
+      - name: featured
+        label: 精选（自动汇入简历）
+        type: boolean
+        default: false
+      - name: fromIdea
+        label: 源自想法文件名（可选）
+        type: string
+      - name: en
+        label: 英文简历信息（可选）
+        type: object
+        fields:
+          - name: title
+            label: English Title
+            type: string
+          - name: role
+            label: Role (EN)
+            type: string
+          - name: summary
+            label: Summary (EN)
+            type: string
+          - name: highlight
+            label: Highlight (EN)
+            type: string
+      - name: body
+        label: 案例正文
+        type: rich-text
+        options:
+          format: markdown
+          switcher: true
+
+  - name: now
+    label: 此刻 (Now)
+    type: file
+    path: src/content/pages/now.md
+    format: yaml-frontmatter
+    fields:
+      - name: title
+        label: 页面标题
+        type: string
+        default: Now
+        required: true
+      - name: updated
+        label: 更新日期
+        type: date
+        required: true
+        options:
+          format: "yyyy-MM-dd"
+      - name: headline
+        label: 首页一句话状态
+        type: string
+        required: true
+      - name: location
+        label: 所在城市
+        type: string
+        default: 广州
+      - name: body
+        label: 详细内容
+        type: rich-text
+        options:
+          format: markdown
+          switcher: true

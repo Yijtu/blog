@@ -1,0 +1,78 @@
+---
+import { profile } from '../data/profile';
+
+const { repo, repoId, category, categoryId } = profile.giscus;
+const enabled = Boolean(repo && repoId && categoryId);
+---
+
+{enabled && (
+  <section class="comments no-print" aria-label="评论区">
+    <h2 class="mono">评论 / Comments</h2>
+    <div
+      id="giscusMount"
+      data-repo={repo}
+      data-repo-id={repoId}
+      data-category={category}
+      data-category-id={categoryId}
+    ></div>
+
+    <script is:inline>
+      (() => {
+        const mount = document.getElementById('giscusMount');
+        if (!mount) return;
+        const getTheme = () => {
+          const t = document.documentElement.dataset.theme;
+          if (t === 'dark' || t === 'light') return t;
+          return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        };
+
+        const script = document.createElement('script');
+        script.src = 'https://giscus.app/client.js';
+        script.async = true;
+        script.crossOrigin = 'anonymous';
+        script.setAttribute('data-repo', mount.dataset.repo || '');
+        script.setAttribute('data-repo-id', mount.dataset.repoId || '');
+        script.setAttribute('data-category', mount.dataset.category || '');
+        script.setAttribute('data-category-id', mount.dataset.categoryId || '');
+        script.setAttribute('data-mapping', 'pathname');
+        script.setAttribute('data-strict', '0');
+        script.setAttribute('data-reactions-enabled', '1');
+        script.setAttribute('data-emit-metadata', '0');
+        script.setAttribute('data-input-position', 'top');
+        script.setAttribute('data-theme', getTheme());
+        script.setAttribute('data-lang', 'zh-CN');
+        script.setAttribute('data-loading', 'lazy');
+        mount.appendChild(script);
+
+        // 跟随站内深浅色切换实时同步 giscus 主题
+        const syncTheme = () => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          iframe?.contentWindow?.postMessage(
+            { giscus: { setConfig: { theme: getTheme() } } },
+            'https://giscus.app'
+          );
+        };
+        new MutationObserver(syncTheme).observe(document.documentElement, {
+          attributes: true,
+          attributeFilter: ['data-theme'],
+        });
+      })();
+    </script>
+  </section>
+)}
+
+<style>
+  .comments {
+    margin-top: 64px;
+    padding-top: 28px;
+    border-top: 1px solid var(--hair);
+  }
+  .comments h2 {
+    margin: 0 0 20px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+</style>

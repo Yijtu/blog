@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A · 纸 — 风格预览</title>
+<style>
+  :root{
+    --bg:#fbfaf7; --fg:#1d1d1b; --muted:#8a877f; --line:#e7e4dc; --accent:#1d1d1b;
+    --serif:"Iowan Old Style","Songti SC","Noto Serif SC","Source Han Serif SC","STSong",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{--bg:#161614;--fg:#e9e6df;--muted:#8d8a82;--line:#2c2b28;--accent:#e9e6df}
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.85 var(--sans);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:620px;margin:0 auto;padding:72px 24px 120px}
+  nav{display:flex;gap:22px;font-size:14px;color:var(--muted);margin-bottom:88px}
+  nav a{color:inherit;text-decoration:none}
+  nav a:hover,nav a.on{color:var(--fg)}
+  h1{font:500 30px/1.3 var(--serif);margin:0 0 14px;letter-spacing:.01em}
+  .intro{color:var(--muted);margin:0 0 56px}
+  .intro a{color:var(--fg)}
+  h2{font:500 13px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:64px 0 18px}
+  .now{font-family:var(--serif);font-size:18px;line-height:1.9}
+  ul{list-style:none;margin:0;padding:0}
+  li{display:flex;gap:18px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line)}
+  li:last-child{border-bottom:0}
+  li .d{flex:0 0 74px;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+  li a{color:var(--fg);text-decoration:none;flex:1}
+  li a:hover{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+  li .s{font-size:12px;color:var(--muted)}
+  .work{padding:14px 0;border-bottom:1px solid var(--line)}
+  .work:last-child{border-bottom:0}
+  .work b{font:500 17px/1.5 var(--serif)}
+  .work p{margin:4px 0 0;color:var(--muted);font-size:14.5px}
+  footer{margin-top:96px;font-size:13px;color:var(--muted)}
+  footer a{color:inherit}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav><a class="on" href="#">首页</a><a href="#">想法</a><a href="#">作品</a><a href="#">日志</a><a href="#">关于</a></nav>
+
+  <h1>你的名字</h1>
+  <p class="intro">工程师，做 AI Agent 与开发者工具。这里记录我的想法、作品和生活，也算一份一直在更新的简历。<a href="#">了解我 →</a></p>
+
+  <h2>Now</h2>
+  <p class="now">在想办法让多人协作里的 Agent 不跑偏，用一句话告诉大家它正在做什么。顺便在搭这个网站。</p>
+
+  <h2>最近的想法</h2>
+  <ul>
+    <li><span class="d">12-10</span><a href="#">Agent 意图一句话播报</a><span class="s">🌿 生长中</span></li>
+    <li><span class="d">12-02</span><a href="#">把 IM 消息直接变成笔记草稿</a><span class="s">🌱 萌芽</span></li>
+    <li><span class="d">11-18</span><a href="#">个人站：从想法长到作品</a><span class="s">🚀 已落地</span></li>
+  </ul>
+
+  <h2>作品</h2>
+  <div class="work"><b>DriftGuard</b><p>多人 IM 场景下的 Agent 防跑偏中间件 · 2026</p></div>
+  <div class="work"><b>项目名称 B</b><p>一句话说清它解决了什么问题 · 2025</p></div>
+  <div class="work"><b>项目名称 C</b><p>一句话说清它解决了什么问题 · 2024</p></div>
+
+  <h2>日志</h2>
+  <ul>
+    <li><span class="d">12-08</span><a href="#">周记 #49：第一次给开源项目提 PR</a></li>
+    <li><span class="d">11-30</span><a href="#">十一月：读完的书和走过的路</a></li>
+  </ul>
+
+  <footer>© 2026 · <a href="#">GitHub</a> · <a href="#">Email</a> · <a href="#">RSS</a></footer>
+</div>
+</body>
+</html>

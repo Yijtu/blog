@@ -1,0 +1,102 @@
+---
+import { getCollection, render } from 'astro:content';
+import PageLayout from '../../layouts/PageLayout.astro';
+import Comments from '../../components/Comments.astro';
+import { LOG_KIND, formatDate } from '../../utils/format';
+
+export async function getStaticPaths() {
+  const logs = (await getCollection('log', ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.date.getTime() - a.data.date.getTime()
+  );
+  return logs.map((entry, idx) => ({
+    params: { id: entry.id },
+    props: {
+      entry,
+      prev: logs[idx + 1] ?? null,
+      next: logs[idx - 1] ?? null,
+    },
+  }));
+}
+
+const { entry, prev, next } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<PageLayout
+  title={entry.data.title}
+  subtitle={entry.data.summary}
+  description={entry.data.summary ?? entry.data.title}
+  section="log"
+  backHref="/log"
+  backLabel="全部日志"
+>
+  <div slot="meta" class="meta mono">
+    <span>{formatDate(entry.data.date)}</span>
+    <span>· {LOG_KIND[entry.data.kind]}</span>
+    {entry.data.tags.map((tag) => <span>#{tag}</span>)}
+  </div>
+
+  {entry.data.cover && <img class="article-cover" src={entry.data.cover} alt={entry.data.title} loading="lazy" />}
+
+  <article class="prose">
+    <Content />
+  </article>
+
+  <Comments />
+
+  {(prev || next) && (
+    <nav class="pager no-print" aria-label="上下篇日志">
+      {prev ? (
+        <a href={`/log/${prev.id}`} class="prev">
+          <span class="mono">← 更早</span>
+          <strong>{prev.data.title}</strong>
+        </a>
+      ) : <span />}
+      {next && (
+        <a href={`/log/${next.id}`} class="next">
+          <span class="mono">更新 →</span>
+          <strong>{next.data.title}</strong>
+        </a>
+      )}
+    </nav>
+  )}
+</PageLayout>
+
+<style>
+  .meta {
+    margin-top: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .pager {
+    margin-top: 64px;
+    padding-top: 24px;
+    border-top: 1px solid var(--hair);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .pager a {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .pager .next {
+    text-align: right;
+  }
+  .pager .mono {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .pager strong {
+    font-size: 14.5px;
+    font-weight: 500;
+    transition: color 0.15s;
+  }
+  .pager a:hover strong {
+    color: var(--red);
+  }
+</style>

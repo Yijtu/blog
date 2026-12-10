@@ -1,0 +1,99 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import { profile } from '../data/profile';
+---
+
+<PageLayout
+  title="写作后台"
+  subtitle="通过 Pages CMS 在浏览器里直接写日志、记想法、更新作品和拖放上传图片。"
+  backHref="/"
+  backLabel="画布"
+>
+  <div class="card">
+    <p class="note">
+      写作权限由 GitHub 仓库保护，仅仓库所有者 <strong>{profile.handle}</strong> 登录授权后可提交修改；访客无法写入任何文章内容。
+    </p>
+    <div class="btns">
+      <a class="btn primary" href="https://app.pagescms.org" target="_blank" rel="noopener noreferrer">
+        打开 Pages CMS 写作后台 ↗
+      </a>
+      <a class="btn" href={`https://github.com/${profile.giscus.repo}`} target="_blank" rel="noopener noreferrer">
+        查看 GitHub 仓库 ↗
+      </a>
+    </div>
+  </div>
+
+  <section class="steps">
+    <h2 class="mono">首次启用（只需 1 分钟）</h2>
+    <ol>
+      <li>把 <code>D:\blog</code> 推送到你的 GitHub 仓库（仓库根目录已自带 <code>.pages.yml</code>）。</li>
+      <li>打开 <a href="https://app.pagescms.org" target="_blank" rel="noopener noreferrer">app.pagescms.org</a>，用 GitHub 登录并授权该仓库。</li>
+      <li>之后无论手机还是电脑，直接写日志、拖图片、点保存，GitHub Actions 会在约 40 秒内自动发布上线。</li>
+    </ol>
+  </section>
+</PageLayout>
+
+<style>
+  .card {
+    padding: 24px;
+    background: var(--sheet);
+    border: 1px solid var(--hair);
+    margin-bottom: 36px;
+  }
+  .note {
+    margin: 0 0 20px;
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--muted);
+  }
+  .note strong {
+    color: var(--fg);
+  }
+  .btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .btn {
+    padding: 8px 16px;
+    border: 1px solid var(--hair);
+    background: var(--sheet);
+    font-size: 14px;
+    transition: border-color 0.15s;
+  }
+  .btn:hover {
+    border-color: var(--fg);
+  }
+  .btn.primary {
+    border-color: var(--fg);
+    background: var(--fg);
+    color: var(--sheet);
+  }
+  .steps h2 {
+    margin: 0 0 12px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .steps ol {
+    margin: 0;
+    padding-left: 1.3em;
+    line-height: 1.85;
+    color: var(--muted);
+  }
+  .steps a {
+    color: var(--blue);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .steps code {
+    font-family: var(--mono);
+    font-size: 0.88em;
+    padding: 0.1em 0.35em;
+    background: var(--sheet);
+    border: 1px solid var(--hair);
+    color: var(--fg);
+  }
+</style>

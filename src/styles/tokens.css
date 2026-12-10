@@ -1,0 +1,57 @@
+:root {
+  --bg: #ededed;
+  --page-bg: #fafafa;
+  --sheet: #ffffff;
+  --fg: #111111;
+  --muted: #727272;
+  --line: #b8b8b8;
+  --hair: #e5e5e5;
+
+  --yellow: #ffff02;
+  --yellow-bg: #ffef00;
+  --orange: #ff4d00;
+  --red: #f42800;
+  --blue: #056ff7;
+  --green: #00af3f;
+
+  --sans: "Inter Variable", "Inter", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  --serif: "Newsreader", "Noto Serif SC", Georgia, "Songti SC", serif;
+  --display: "Inter Variable", "Inter", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: "JetBrains Mono", "SF Mono", Consolas, "Cascadia Mono", monospace;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+
+  --measure: 700px;
+}
+
+@supports (color: color(display-p3 1 1 1)) {
+  :root {
+    --yellow: color(display-p3 1 1 0.08);
+    --yellow-bg: color(display-p3 1 0.94 0.01);
+    --orange: color(display-p3 1 0.302 0);
+    --red: color(display-p3 0.94 0.19 0.04);
+    --blue: color(display-p3 0.071 0.442 0.945);
+    --green: color(display-p3 0.083 0.75 0.283);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #121212;
+    --page-bg: #111111;
+    --sheet: #1a1a1a;
+    --fg: #f2f2f2;
+    --muted: #8c8c8c;
+    --line: #4d4d4d;
+    --hair: #262626;
+  }
+}
+
+:root[data-theme='dark'] {
+  --bg: #121212;
+  --page-bg: #111111;
+  --sheet: #1a1a1a;
+  --fg: #f2f2f2;
+  --muted: #8c8c8c;
+  --line: #4d4d4d;
+  --hair: #262626;
+}

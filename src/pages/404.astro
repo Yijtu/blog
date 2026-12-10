@@ -1,0 +1,27 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+---
+
+<PageLayout title="404" subtitle="这个页面不存在，或者已经被移到了别处。" backHref="/" backLabel="回到画布">
+  <div class="links mono">
+    <a href="/">/ 画布首页</a>
+    <a href="/works">/ 作品集</a>
+    <a href="/ideas">/ 想法花园</a>
+    <a href="/log">/ 日志</a>
+    <a href="/about">/ 简历 CV</a>
+  </div>
+</PageLayout>
+
+<style>
+  .links {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 14px;
+    border-top: 1px solid var(--hair);
+    padding-top: 24px;
+  }
+  .links a:hover {
+    color: var(--blue);
+  }
+</style>

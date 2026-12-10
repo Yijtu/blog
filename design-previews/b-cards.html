@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B · 卡片 — 风格预览</title>
+<style>
+  :root{
+    --bg:#f6f6f7; --card:#fff; --fg:#18181b; --muted:#71717a; --line:#e4e4e7; --accent:#5b5bd6;
+    --sans:"Inter",-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{--bg:#0e0e10;--card:#17171a;--fg:#ececef;--muted:#8b8b94;--line:#26262b;--accent:#8b8bf5}
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.7 var(--sans);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:960px;margin:0 auto;padding:28px 24px 100px}
+  header{display:flex;justify-content:space-between;align-items:center;margin-bottom:72px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:600}
+  .avatar{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#c084fc)}
+  nav{display:flex;gap:4px}
+  nav a{color:var(--muted);text-decoration:none;padding:6px 12px;border-radius:8px;font-size:14px}
+  nav a:hover,nav a.on{color:var(--fg);background:var(--card);box-shadow:0 0 0 1px var(--line)}
+  .hero h1{font-size:40px;line-height:1.2;letter-spacing:-.02em;margin:0 0 14px;font-weight:650}
+  .hero p{color:var(--muted);font-size:17px;max-width:560px;margin:0}
+  .now{margin:36px 0 64px;display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;max-width:640px}
+  .dot{width:8px;height:8px;border-radius:50%;background:#22c55e;margin-top:8px;box-shadow:0 0 0 4px #22c55e22;flex:0 0 auto}
+  .now small{display:block;color:var(--muted);font-size:12px}
+  .sec{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 14px}
+  .sec h2{font-size:15px;margin:0;font-weight:600}
+  .sec a{font-size:13px;color:var(--muted);text-decoration:none}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:56px}
+  @media (max-width:760px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;transition:.15s}
+  .card:hover{transform:translateY(-2px);box-shadow:0 8px 24px -12px #0003}
+  .thumb{height:110px;border-radius:8px;margin:-4px -4px 14px;background:repeating-linear-gradient(135deg,var(--bg) 0 10px,var(--line) 10px 11px)}
+  .card h3{font-size:15px;margin:0 0 4px;font-weight:600}
+  .card p{margin:0;color:var(--muted);font-size:13.5px}
+  .tags{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+  .tag{font-size:11.5px;padding:2px 8px;border-radius:99px;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:760px){.two{grid-template-columns:1fr}}
+  .list{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px}
+  .row{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:8px;text-decoration:none;color:var(--fg);font-size:14px}
+  .row:hover{background:var(--bg)}
+  .row span{color:var(--muted);font-size:12.5px;white-space:nowrap}
+  .pill{font-size:11.5px;padding:1px 8px;border-radius:99px}
+  .seed{background:#fef3c7;color:#92400e}.grow{background:#dcfce7;color:#166534}.ship{background:#e0e7ff;color:#3730a3}
+  @media (prefers-color-scheme:dark){.seed{background:#422006;color:#fcd34d}.grow{background:#052e16;color:#86efac}.ship{background:#1e1b4b;color:#a5b4fc}}
+  footer{margin-top:80px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><div class="avatar"></div>你的名字</div>
+    <nav><a class="on" href="#">首页</a><a href="#">想法</a><a href="#">作品</a><a href="#">日志</a><a href="#">关于</a></nav>
+  </header>
+
+  <section class="hero">
+    <h1>做让 AI Agent<br>更可信的工具。</h1>
+    <p>工程师，关注 AI Agent 与开发者体验。这里有我的想法、作品和生活记录。</p>
+  </section>
+
+  <div class="now"><div class="dot"></div><div><small>Now · 12 月 10 日更新</small>在做多人 IM 场景下的 Agent 意图一句话播报，顺便在搭这个网站。</div></div>
+
+  <div class="sec"><h2>精选作品</h2><a href="#">全部 →</a></div>
+  <div class="grid">
+    <div class="card"><div class="thumb"></div><h3>DriftGuard</h3><p>多人 IM 场景下的 Agent 防跑偏中间件</p><div class="tags"><span class="tag">TypeScript</span><span class="tag">MCP</span></div></div>
+    <div class="card"><div class="thumb"></div><h3>项目名称 B</h3><p>一句话说清它解决了什么问题</p><div class="tags"><span class="tag">Go</span><span class="tag">CLI</span></div></div>
+    <div class="card"><div class="thumb"></div><h3>项目名称 C</h3><p>一句话说清它解决了什么问题</p><div class="tags"><span class="tag">Design</span></div></div>
+  </div>
+
+  <div class="two">
+    <div>
+      <div class="sec"><h2>想法</h2><a href="#">花园 →</a></div>
+      <div class="list">
+        <a class="row" href="#">Agent 意图一句话播报 <span class="pill grow">生长中</span></a>
+        <a class="row" href="#">把 IM 消息直接变成笔记草稿 <span class="pill seed">萌芽</span></a>
+        <a class="row" href="#">个人站：从想法长到作品 <span class="pill ship">已落地</span></a>
+      </div>
+    </div>
+    <div>
+      <div class="sec"><h2>日志</h2><a href="#">全部 →</a></div>
+      <div class="list">
+        <a class="row" href="#">周记 #49：第一次给开源项目提 PR <span>12-08</span></a>
+        <a class="row" href="#">十一月：读完的书和走过的路 <span>11-30</span></a>
+        <a class="row" href="#">为什么我开始写公开笔记 <span>11-12</span></a>
+      </div>
+    </div>
+  </div>
+
+  <footer><span>© 2026 你的名字</span><span>GitHub · Email · RSS</span></footer>
+</div>
+</body>
+</html>

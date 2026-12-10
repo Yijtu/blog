@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>陈世杰 (Yijtu) — 画布预览</title>
+<link rel="preconnect" href="https://fonts.loli.net">
+<link rel="preconnect" href="https://gstatic.loli.net" crossorigin>
+<link href="https://fonts.loli.net/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  @font-face{
+    font-family:"Inter Variable";
+    font-style:normal;
+    font-weight:100 900;
+    font-display:swap;
+    src:url("../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2");
+  }
+  @font-face{
+    font-family:"JetBrains Mono Local";
+    font-style:normal;
+    font-weight:400;
+    font-display:swap;
+    src:url("../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2") format("woff2");
+  }
+  :root{
+    --bg:#ededed; --sheet:#ffffff; --fg:#111111; --muted:#787878; --line:#b8b8b8; --hair:#e6e6e6;
+    --yellow:#FFFF02; --yellow-bg:#FFEF00; --orange:#FF4D00; --red:#F42800; --blue:#056FF7; --green:#00AF3F;
+    --sans:"Inter Variable","Inter","Noto Sans SC",-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB",sans-serif;
+    --display:"Inter Variable","Inter","Noto Sans SC",-apple-system,BlinkMacSystemFont,sans-serif;
+    --mono:"JetBrains Mono Local","JetBrains Mono","SF Mono",Consolas,monospace;
+    --ease:cubic-bezier(.22,1,.36,1);
+    --ms:0.3;
+  }
+  @supports (color:color(display-p3 1 1 1)){
+    :root{
+      --yellow:color(display-p3 1 1 0.08);
+      --yellow-bg:color(display-p3 1 0.94 0.01);
+      --orange:color(display-p3 1 0.302 0);
+      --red:color(display-p3 0.94 0.19 0.04);
+      --blue:color(display-p3 0.071 0.442 0.945);
+      --green:color(display-p3 0.083 0.75 0.283);
+    }
+  }
+  @media (prefers-color-scheme:dark){
+    :root{--bg:#121212;--sheet:#1a1a1a;--fg:#f2f2f2;--muted:#888888;--line:#4d4d4d;--hair:#2a2a2a}
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:var(--sans);-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+  @media (min-width:761px){html,body{overflow:hidden;user-select:none}}
+  a{color:inherit;text-decoration:none}
+  .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+  .stage{position:fixed;inset:0;overflow:hidden;cursor:grab}
+  .stage.grabbing{cursor:grabbing}
+  .stage.grabbing a{pointer-events:none}
+  .camera{position:fixed;left:50%;top:50%;width:0;height:0;will-change:transform}
+  .strip{position:absolute;left:-600px;top:-360px;display:flex;gap:40px}
+
+  .slot{position:relative;flex:0 0 auto;width:1200px;height:720px;display:block;outline:0}
+  a.slot{cursor:pointer}
+  .slot:not(:first-child){opacity:0;animation:fade .4s ease .35s forwards}
+  .label{position:absolute;top:-42px;left:0;font-size:25px;line-height:1;color:var(--muted);letter-spacing:.01em;white-space:nowrap;transition:color .2s}
+  .slot:hover .label{color:var(--fg)}
+  .slot:focus-visible .sheet{outline:4px solid var(--blue);outline-offset:4px}
+
+  .artboard{width:1200px;height:720px;position:relative}
+  .sheet{position:relative;width:1200px;height:720px;background:var(--sheet);overflow:hidden;border-radius:0}
+
+  .ghost-word{position:absolute;left:0;top:50%;margin-top:-260px;font-family:var(--display);font-size:520px;font-weight:400;line-height:1;letter-spacing:-.055em;font-feature-settings:"cv02","cv03","cv04","cv11";white-space:nowrap;color:var(--fg);opacity:.045;pointer-events:none;will-change:transform}
+  .log-year{font-family:var(--mono);font-size:460px;margin-top:-240px;opacity:.04}
+
+  .c-intro{display:flex;align-items:center;padding:0 70px}
+  .c-intro .sun{position:absolute;right:-18px;top:50%;width:768px;height:768px;margin-top:-384px;border-radius:50%;background:var(--yellow);will-change:transform;animation:sunIn .85s var(--ease) .04s both}
+  .c-intro h1{position:relative;z-index:2;margin:0;font-family:var(--display);font-weight:400;font-size:80px;line-height:1.09;letter-spacing:-.042em;font-feature-settings:"cv02","cv03","cv04","cv11";text-rendering:geometricPrecision;color:#0e0e0e}
+  @media (prefers-color-scheme:dark){.c-intro h1{color:var(--fg);mix-blend-mode:difference}}
+  .reveal{display:block;overflow:hidden;padding-bottom:6px;margin-bottom:-6px;will-change:transform}
+  .reveal>span{display:inline-block;transform:translateY(112%);animation:rise .78s var(--ease) forwards;animation-delay:calc(var(--i) * 52ms + 60ms)}
+  .reveal.off{margin-left:68px}
+
+  .c-now .slide-track{position:absolute;inset:0;display:flex;align-items:center;will-change:transform}
+  .c-now .giant-en{font-family:var(--display);font-size:530px;font-weight:500;line-height:.84;letter-spacing:-.06em;font-feature-settings:"cv02","cv03","cv04","cv11";white-space:nowrap;color:var(--fg)}
+  .c-now .orb-orange{flex:0 0 auto;width:756px;height:756px;border-radius:50%;background:var(--orange);margin-left:22px;position:relative}
+  .c-now .orb-ring{position:absolute;inset:-18px;border-radius:50%;border:2px solid var(--orange);opacity:0;animation:ping 3.4s cubic-bezier(.15,.7,.3,1) infinite}
+  .c-now .pill{position:absolute;left:48px;bottom:36px;z-index:2;display:inline-flex;align-items:center;gap:12px;padding:10px 18px;background:color-mix(in srgb,var(--sheet) 88%,transparent);backdrop-filter:blur(8px);font-size:20px;letter-spacing:-.01em;line-height:1.2;color:var(--fg)}
+  .c-now .dot{width:10px;height:10px;border-radius:50%;background:var(--green);flex:0 0 auto;box-shadow:0 0 0 6px #00af3f24}
+  .c-now .clock{font-family:var(--mono);color:var(--muted);font-size:17px;margin-left:8px}
+
+  .c-works .slide-track{position:absolute;inset:0;display:flex;align-items:center;will-change:transform}
+  .c-works .giant-en{font-family:var(--display);font-size:560px;font-weight:400;line-height:.85;letter-spacing:-.055em;font-feature-settings:"cv02","cv03","cv04","cv11";white-space:nowrap;color:var(--fg)}
+  .c-works .lens{position:absolute;left:0;top:0;width:290px;height:290px;border-radius:50%;background:#ffffff;mix-blend-mode:difference;pointer-events:none;will-change:transform}
+  .work-foot{position:absolute;left:52px;right:52px;bottom:36px;z-index:2;display:flex;justify-content:space-between;font-size:18px;color:var(--muted);background:color-mix(in srgb,var(--sheet) 86%,transparent);backdrop-filter:blur(8px);padding:8px 0 0;border-top:1px solid var(--hair)}
+
+  .c-ideas canvas{position:absolute;inset:0;width:1200px;height:720px;display:block;z-index:1}
+  .c-ideas .cap{position:absolute;left:48px;bottom:36px;right:48px;z-index:2;display:flex;justify-content:space-between;align-items:baseline;pointer-events:none;font:20px/1.2 var(--mono);color:var(--muted)}
+  .c-ideas .cap b{font-family:var(--sans);font-weight:400;font-size:25px;color:var(--fg)}
+  .c-ideas .legend{display:flex;gap:22px;font-size:18px}
+  .c-ideas .legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px}
+
+  .c-log svg{position:absolute;inset:0;width:1200px;height:720px}
+  .c-log .log-sign{will-change:transform}
+  .c-log .sign-path{fill:none;stroke:var(--red);stroke-width:12;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.2s var(--ease)}
+  .seen .c-log .sign-path{stroke-dashoffset:0}
+  .c-log .meta{position:absolute;left:52px;bottom:40px;right:52px;display:flex;justify-content:space-between;align-items:baseline;font:20px/1.2 var(--mono);color:var(--muted);pointer-events:none}
+  .c-log .meta b{font-family:var(--sans);font-weight:400;font-size:25px;color:var(--fg)}
+
+  .c-cv{display:flex;align-items:center;justify-content:space-between;padding:64px 72px}
+  .c-cv .blocks{width:460px;height:520px;position:relative}
+  .c-cv .blk{position:absolute;border:16px solid var(--blue);background:transparent;transition:background .25s ease;will-change:transform}
+  .c-cv .blk.fill{background:var(--blue)}
+  .c-cv .rows{display:flex;flex-direction:column;gap:36px;width:550px}
+  .c-cv .row{display:flex;align-items:baseline;gap:28px;font-size:35px;font-weight:400;letter-spacing:-.02em;line-height:1.2;padding-bottom:24px;border-bottom:1.5px solid var(--hair);transition:border-color .2s}
+  .c-cv .row:last-child{border-bottom:0;padding-bottom:0}
+  .c-cv .row em{font-style:normal;font-family:var(--mono);font-size:24px;color:var(--blue);flex:0 0 88px}
+  .c-cv .row small{display:block;font-size:20px;color:var(--muted);margin-top:8px;letter-spacing:0}
+  .c-cv .row:hover{border-color:var(--blue)}
+
+  .c-contact{display:grid;place-items:center}
+  .c-contact a,.c-contact button{position:relative;z-index:2;font-family:var(--display);font-size:74px;font-weight:400;letter-spacing:-.035em;color:var(--fg);line-height:1;transition:color .18s}
+  .c-contact a:hover{color:var(--blue)}
+  .c-contact [data-p=tl]{position:absolute;top:54px;left:58px}
+  .c-contact [data-p=tr]{position:absolute;top:54px;right:58px}
+  .c-contact [data-p=bl]{position:absolute;bottom:54px;left:58px}
+  .c-contact [data-p=br]{position:absolute;bottom:54px;right:58px}
+  .c-contact button{all:unset;position:relative;z-index:2;cursor:copy;font-family:var(--display);font-size:78px;letter-spacing:-.035em;display:grid;overflow:hidden;line-height:1.15}
+  .c-contact button span{grid-area:1/1;transition:transform .42s var(--ease),opacity .35s}
+  .c-contact button span+span{transform:translateY(105%);opacity:0;color:var(--green)}
+  .c-contact button.ok span:first-child{transform:translateY(-105%);opacity:0}
+  .c-contact button.ok span+span{transform:none;opacity:1}
+
+  .c-motto{background:var(--yellow-bg);color:#0f0f0f;display:flex;align-items:center;padding:64px 76px}
+  .c-motto p{margin:0;font-family:var(--display);font-size:76px;font-weight:400;line-height:1.22;letter-spacing:-.04em;font-feature-settings:"cv02","cv03","cv04","cv11";white-space:nowrap}
+  .c-motto span{display:block;color:#11111126;transition:color .5s ease calc(var(--i) * 200ms + 80ms);will-change:transform}
+  .seen .c-motto span{color:#111111}
+
+  .minimap{position:fixed;top:46px;left:50%;transform:translateX(-50%);z-index:10;opacity:0;animation:fade .35s ease .4s forwards}
+  .ticks{position:relative;display:flex;gap:8px;cursor:pointer;padding:6px 0}
+  .ticks i{width:1px;height:16px;background:var(--line)}
+  .tracker{position:absolute;top:6px;left:0;width:28px;height:16px;border:1px solid var(--line);background:var(--bg);pointer-events:none;transition:background .22s ease,border-color .22s ease}
+  .tracker.on{background:var(--yellow-bg);border-color:var(--yellow-bg)}
+
+  .cross{position:fixed;top:50%;left:50%;width:16px;height:16px;transform:translate(-50%,-50%);mix-blend-mode:difference;cursor:pointer;z-index:10;transition:transform .35s var(--ease)}
+  .cross:hover{transform:translate(-50%,-50%) scale(1.3)}
+  .debug .cross{transform:translate(-50%,-50%) rotate(45deg)}
+
+  .debug .sheet{background:transparent!important;outline:2px solid var(--fg);outline-offset:-2px}
+  .debug .pill,.debug .work-foot{background:transparent!important;border:2px solid var(--fg)!important}
+  .debug .sun,.debug .orb-orange,.debug .lens,.debug .blk.fill{background:transparent!important;border:2px solid var(--fg)!important;mix-blend-mode:normal!important}
+  .debug .c-intro h1,.debug .giant-en,.debug .ghost-word,.debug .c-contact a,.debug .c-contact button span,.debug .c-motto span{color:transparent!important;-webkit-text-stroke:2px var(--fg);opacity:1!important;mix-blend-mode:normal!important}
+  .debug .c-log .sign-path,.debug .c-log #wavePath{stroke:var(--fg)!important;stroke-width:3px!important}
+  .debug .c-cv .blk{border-color:var(--fg)!important;border-width:3px!important}
+
+  .hint{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);font:11.5px/1 var(--mono);color:var(--muted);letter-spacing:.02em;opacity:.65;pointer-events:none;transition:opacity .5s ease;white-space:nowrap}
+  .hint.hide{opacity:0}
+
+  @keyframes rise{to{transform:none}}
+  @keyframes sunIn{from{transform:scale(.18);opacity:0}to{transform:scale(1);opacity:1}}
+  @keyframes fade{to{opacity:1}}
+  @keyframes ping{0%{transform:scale(.96);opacity:.5}100%{transform:scale(1.15);opacity:0}}
+
+  @media (max-width:760px){
+    .minimap,.cross,.hint{display:none}
+    .stage{position:static;overflow:visible;cursor:auto}
+    .camera{position:static;width:auto;height:auto;transform:none!important}
+    .strip{position:static;flex-direction:column;gap:48px;padding:56px 16px 80px}
+    .slot{width:calc(1200px * var(--ms));height:calc(720px * var(--ms))}
+    .artboard{transform:scale(var(--ms));transform-origin:top left}
+    .label{top:-22px;font-size:12px}
+  }
+</style>
+</head>
+<body>
+<main class="stage" id="stage">
+  <div class="camera" id="camera">
+    <div class="strip" id="strip">
+      <div class="slot" data-index="0" data-label="陈世杰 · Yijtu">
+        <span class="label">陈世杰 · Yijtu</span>
+        <div class="artboard"><div class="sheet c-intro" id="introSheet">
+          <div class="sun" id="sun" data-slide="-160"></div>
+          <h1>
+            <span class="reveal" style="--i:0" data-slide="26"><span>Chen Shijie</span></span>
+            <span class="reveal off" style="--i:1" data-slide="-26"><span>is an AI Agent</span></span>
+            <span class="reveal" style="--i:2" data-slide="26"><span>engineer in</span></span>
+            <span class="reveal off" style="--i:3" data-slide="-26"><span>Guangzhou</span></span>
+            <span class="reveal" style="--i:4" data-slide="26"><span>building reliable</span></span>
+            <span class="reveal off" style="--i:5" data-slide="-26"><span>AgentOS &amp; DataOS</span></span>
+          </h1>
+        </div></div>
+      </div>
+
+      <a class="slot" href="#now" data-index="1" data-label="Now">
+        <span class="label">Now · 此刻</span>
+        <div class="artboard"><div class="sheet c-now">
+          <div class="slide-track" data-slide="520" data-base="-290">
+            <div class="giant-en">NOW</div>
+            <div class="orb-orange"><div class="orb-ring"></div></div>
+          </div>
+          <div class="pill">
+            <span class="dot"></span>
+            <span>广州 · 打磨 AgentOS 运行时与沙盒安全</span>
+            <span class="clock" id="clock">--:--:--</span>
+          </div>
+        </div></div>
+      </a>
+
+      <a class="slot" href="#works" data-index="2" data-label="Works">
+        <span class="label">Works · 6 个作品</span>
+        <div class="artboard"><div class="sheet c-works" id="worksSheet">
+          <div class="slide-track" data-slide="540" data-base="-160">
+            <div class="giant-en">Works</div>
+          </div>
+          <div class="lens" id="lens"></div>
+          <div class="work-foot mono"><span>AgentOS · DataOS · BlueprintOS · Medical KGQA</span><span>06 WORKS →</span></div>
+        </div></div>
+      </a>
+
+      <a class="slot" href="#ideas" data-index="3" data-label="Ideas">
+        <span class="label">Ideas · 数字花园</span>
+        <div class="artboard"><div class="sheet c-ideas" id="ideasSheet">
+          <div class="ghost-word" data-slide="480" data-base="-80" aria-hidden="true">IDEAS</div>
+          <canvas id="ideaCanvas" width="1200" height="720"></canvas>
+          <div class="cap">
+            <b id="ideaTitle">7 Ideas</b>
+            <div class="legend">
+              <span><i style="background:var(--fg)"></i>萌芽</span>
+              <span><i style="background:var(--green)"></i>生长</span>
+              <span><i style="background:var(--blue)"></i>已落地</span>
+            </div>
+          </div>
+        </div></div>
+      </a>
+
+      <a class="slot" href="#log" data-index="4" data-label="Field Log">
+        <span class="label">Field Log · 生活与记录</span>
+        <div class="artboard"><div class="sheet c-log" id="logSheet">
+          <div class="ghost-word log-year" data-slide="-340" data-base="40" aria-hidden="true">2026</div>
+          <svg class="log-sign" viewBox="0 0 1200 720" data-slide="240" aria-hidden="true">
+            <path class="sign-path" pathLength="1" d="M 118 96 C 108 156, 98 206, 88 250 C 122 246, 162 240, 198 232"/>
+            <path class="sign-path" pathLength="1" style="transition-delay:.18s" d="M 272 174 C 232 174, 208 206, 214 232 C 222 258, 266 254, 282 222 C 296 196, 286 174, 272 174"/>
+            <path class="sign-path" pathLength="1" style="transition-delay:.36s" d="M 380 176 C 344 172, 320 202, 326 226 C 334 250, 368 238, 382 204 C 382 238, 374 282, 356 308 C 340 330, 308 332, 294 314"/>
+          </svg>
+          <svg class="log-wave" viewBox="0 0 1200 720" aria-hidden="true">
+            <path id="wavePath" fill="none" stroke="var(--red)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle id="waveDot" r="10" fill="var(--red)" opacity="0"/>
+          </svg>
+          <div class="meta"><b id="logTitle">Field Log · 3 篇记录</b><span id="logWeek">52 WEEKS</span></div>
+        </div></div>
+      </a>
+
+      <a class="slot" href="#about" data-index="5" data-label="About / CV">
+        <span class="label">About / CV · 简历</span>
+        <div class="artboard"><div class="sheet c-cv" id="cvSheet">
+          <div class="blocks" id="cvBlocks">
+            <svg viewBox="0 0 460 520" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none" aria-hidden="true">
+              <line x1="0" y1="98" x2="460" y2="98" stroke="var(--hair)" stroke-width="2" stroke-dasharray="6 6"/>
+              <line x1="0" y1="234" x2="460" y2="234" stroke="var(--hair)" stroke-width="2" stroke-dasharray="6 6"/>
+              <line x1="0" y1="386" x2="460" y2="386" stroke="var(--hair)" stroke-width="2" stroke-dasharray="6 6"/>
+              <line x1="148" y1="0" x2="148" y2="520" stroke="var(--hair)" stroke-width="2"/>
+            </svg>
+            <div class="blk fill" data-idx="0" data-slide="110" style="left:16px;top:24px;width:248px;height:146px"></div>
+            <div class="blk" data-idx="1" data-slide="190" style="left:148px;top:154px;width:268px;height:158px"></div>
+            <div class="blk" data-idx="2" data-slide="270" style="left:48px;top:292px;width:332px;height:186px"></div>
+          </div>
+          <div class="rows" id="cvRows">
+            <div class="row" data-idx="0"><em>2026</em><div>AI Agent 工程师（全栈）<small>爱化身科技有限公司 · 广州</small></div></div>
+            <div class="row" data-idx="1"><em>2025</em><div>科研助理<small>四川大学数学学院</small></div></div>
+            <div class="row" data-idx="2"><em>2021</em><div>统计学（人工智能方向）<small>四川大学 · 完整中英简历 / PDF →</small></div></div>
+          </div>
+        </div></div>
+      </a>
+
+      <div class="slot" data-index="6" data-label="Contact">
+        <span class="label">Contact · 联系</span>
+        <div class="artboard"><div class="sheet c-contact">
+          <div class="ghost-word" data-slide="460" data-base="-60" aria-hidden="true">HELLO</div>
+          <a data-p="tl" href="https://github.com/Yijtu" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a data-p="tr" href="https://yijtu.github.io" target="_blank" rel="noopener noreferrer">Site</a>
+          <a data-p="bl" href="#now">广州</a>
+          <a data-p="br" href="#about">CV</a>
+          <button id="copy" aria-label="复制邮箱"><span>Email</span><span>Copied</span></button>
+        </div></div>
+      </div>
+
+      <div class="slot" data-index="7" data-label="Formula">
+        <span class="label">Formula · 工程观</span>
+        <div class="artboard"><div class="sheet c-motto">
+          <p>
+            <span style="--i:0" data-slide="80">Agent</span>
+            <span style="--i:1" data-slide="165">= LLM + Tool + Context</span>
+            <span style="--i:2" data-slide="250">= LLM + Harness.</span>
+          </p>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="minimap" aria-hidden="true"><div class="ticks" id="ticks"><div class="tracker" id="tracker"></div></div></div>
+<svg class="cross" id="cross" viewBox="0 0 24 24" aria-label="切换线框视图"><title>点击切换线框模式</title><line x1="12" y1="0" x2="12" y2="24" stroke="#fff" stroke-width="1.5"/><line x1="0" y1="12" x2="24" y2="12" stroke="#fff" stroke-width="1.5"/></svg>
+<div class="hint" id="hint">滚轮 / 拖拽 / ← → 浏览 · 点中央 + 切换线框</div>
+
+<script>
+(() => {
+  const root = document.documentElement, $ = s => document.querySelector(s);
+  const stage = $('#stage'), camera = $('#camera');
+  const slots = [...document.querySelectorAll('.slot')], N = slots.length;
+  const ticks = $('#ticks'), tracker = $('#tracker'), hint = $('#hint');
+  const mobile = matchMedia('(max-width: 760px)'), dark = matchMedia('(prefers-color-scheme: dark)');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  const PER = 3, TICK_STEP = 9, L = (N - 1) * PER + 1;
+  ticks.insertAdjacentHTML('afterbegin', '<i></i>'.repeat(L));
+
+  const BASE_W = 1200, BASE_H = 720, BASE_GAP = 40, BASE_STEP = BASE_W + BASE_GAP;
+  let scaleStart = 0.82, scaleEnd = 0.42, curScale = 0.82, pos = 0, targetPos = 0;
+  const scaleAt = p => scaleEnd + (scaleStart - scaleEnd) * Math.exp(-Math.max(0, p) * 1.45);
+
+  const slideItems = [...document.querySelectorAll('[data-slide]')].map(el => ({
+    el, slotIndex: Number(el.closest('.slot').dataset.index || 0),
+    amp: Number(el.dataset.slide || 0), base: Number(el.dataset.base || 0)
+  }));
+
+  function layout() {
+    const vw = innerWidth, vh = innerHeight;
+    if (mobile.matches) {
+      root.style.setProperty('--ms', ((vw - 32) / BASE_W).toFixed(4));
+      slideItems.forEach(({ el, base }) => { el.style.transform = base ? `translate3d(${base}px,0,0)` : ''; });
+      return;
+    }
+    scaleStart = clamp(Math.min((vw * 0.62) / BASE_W, (vh * 0.66) / BASE_H), 0.44, 0.92);
+    scaleEnd = clamp(Math.min((vw * 0.275) / BASE_W, (vh * 0.345) / BASE_H), 0.25, 0.48);
+    renderCanvas();
+  }
+
+  const markSeen = el => el.classList.add('seen');
+  markSeen(slots[0]);
+  const io = new IntersectionObserver(es => es.forEach(e => { if (mobile.matches && e.isIntersecting) markSeen(e.target); }), { threshold: .35 });
+  slots.forEach(s => io.observe(s));
+
+  let mx = -1e4, my = -1e4;
+  addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; }, { passive: true });
+  document.addEventListener('pointerleave', () => { mx = my = -1e4; });
+
+  const introSheet = $('#introSheet'), sunEl = $('#sun');
+  let sunMx = 0, sunMy = 0;
+
+  const clock = $('#clock');
+  const updateClock = () => clock.textContent = 'GZ ' + new Date().toLocaleTimeString('zh-CN', { hour12: false, timeZone: 'Asia/Shanghai' });
+  updateClock(); setInterval(updateClock, 1000);
+
+  const worksSheet = $('#worksSheet'), lens = $('#lens');
+  let lx = 780, ly = 340;
+
+  const ideas = [
+    ['grow', 'Agent 意图一句话播报'], ['ship', 'Swarm 三层上下文治理与隐私隔离'],
+    ['ship', '贝叶斯最小期望代价实体消歧'], ['ship', '双时态 AND/OR 支撑图与级联撤回'],
+    ['ship', '个人站：从想法长到作品'], ['seed', '把 IM 消息变成笔记草稿'],
+    ['seed', '极简 RSS 晚间摘要']
+  ];
+  const STAGE_LABEL = { seed: '萌芽', grow: '生长中', ship: '已落地' };
+  const ideaCanvas = $('#ideaCanvas'), ctx = ideaCanvas.getContext('2d');
+  const ideaTitle = $('#ideaTitle'), ideasSheet = $('#ideasSheet');
+  const nodes = Array.from({ length: 10 }, (_, i) => {
+    const real = ideas[i], col = i % 4, row = Math.floor(i / 4);
+    const bx = 175 + col * 282 + (row % 2 ? 52 : -26) + Math.sin(i * 3.1) * 40;
+    const by = 135 + row * 185 + Math.cos(i * 2.3) * 32;
+    const st = real ? real[0] : 'ghost';
+    return { st, name: real ? real[1] : '', bx, by, x: bx, y: by, vx: 0, vy: 0, r: st === 'ship' ? 28 : st === 'grow' ? 21 : st === 'seed' ? 14 : 7, depth: .4 + (i % 3) * .35, phase: i * 1.15 };
+  });
+  let activeIdea = -1;
+
+  function stepIdeas(t) {
+    const r = ideasSheet.getBoundingClientRect();
+    if (r.right < -80 || r.left > innerWidth + 80) return;
+    const inside = mx >= r.left && mx <= r.right && my >= r.top && my <= r.bottom;
+    const pmx = (mx - r.left) / r.width * 1200, pmy = (my - r.top) / r.height * 720;
+    const cardDelta = mobile.matches ? 0 : clamp(3 - pos, -1.5, 1.5);
+    const isDark = dark.matches, isDebug = document.body.classList.contains('debug');
+    const fg = isDark ? '#f2f2f2' : '#111111', lineCol = isDark ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.18)';
+    ctx.clearRect(0, 0, 1200, 720);
+    let closest = -1, closestD = 130;
+    nodes.forEach((n, i) => {
+      const fx = reduce ? 0 : Math.cos(t / 1400 + n.phase) * 14, fy = reduce ? 0 : Math.sin(t / 1100 + n.phase * 1.3) * 12;
+      let tx = n.bx + fx + cardDelta * 70 * n.depth, ty = n.by + fy;
+      if (inside) {
+        const dx = n.x - pmx, dy = n.y - pmy, d = Math.hypot(dx, dy) || 1;
+        if (n.st !== 'ghost' && d < closestD) { closestD = d; closest = i; }
+        if (!reduce && d < 220) { tx += (dx / d) * (1 - d / 220) * 38; ty += (dy / d) * (1 - d / 220) * 38; }
+      }
+      n.vx = (n.vx + (tx - n.x) * .08) * .8; n.vy = (n.vy + (ty - n.y) * .08) * .8; n.x += n.vx; n.y += n.vy;
+    });
+    if (closest !== activeIdea) {
+      activeIdea = closest;
+      ideaTitle.textContent = closest >= 0 ? `${STAGE_LABEL[nodes[closest].st]} · ${nodes[closest].name}` : '7 Ideas';
+    }
+    ctx.lineWidth = 2;
+    for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
+      const d = Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y);
+      if (d < 350) {
+        const hi = i === closest || j === closest;
+        ctx.strokeStyle = hi ? fg : lineCol; ctx.globalAlpha = hi ? .55 : (1 - d / 350) * .85;
+        ctx.beginPath(); ctx.moveTo(nodes[i].x, nodes[i].y); ctx.lineTo(nodes[j].x, nodes[j].y); ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+    nodes.forEach((n, i) => {
+      const rr = n.r * (i === closest ? 1.28 : 1), col = isDebug ? fg : (n.st === 'ship' ? '#056FF7' : n.st === 'grow' ? '#00AF3F' : fg);
+      ctx.save(); ctx.translate(n.x, n.y);
+      if (n.st === 'ghost') { ctx.strokeStyle = lineCol; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, rr, 0, Math.PI * 2); ctx.stroke(); }
+      else if (n.st === 'seed') { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, 0, rr, 0, Math.PI * 2); isDebug ? (ctx.strokeStyle = fg, ctx.lineWidth = 2, ctx.stroke()) : ctx.fill(); }
+      else if (n.st === 'grow') { ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, rr, 0, Math.PI * 2); ctx.stroke(); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, 0, rr * .38, 0, Math.PI * 2); ctx.fill(); }
+      else { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, 0, rr, 0, Math.PI * 2); isDebug ? (ctx.strokeStyle = fg, ctx.lineWidth = 2, ctx.stroke()) : ctx.fill(); ctx.strokeStyle = isDebug ? fg : '#fff'; ctx.lineWidth = 3; ctx.rotate(reduce ? 0 : t / 1800 + n.phase); ctx.beginPath(); ctx.moveTo(-rr * .45, 0); ctx.lineTo(rr * .45, 0); ctx.moveTo(0, -rr * .45); ctx.lineTo(0, rr * .45); ctx.stroke(); }
+      ctx.restore();
+    });
+  }
+
+  const logSheet = $('#logSheet'), wavePath = $('#wavePath'), waveDot = $('#waveDot');
+  const logTitle = $('#logTitle'), logWeek = $('#logWeek'), W_COUNT = 52;
+  const logNotes = ['周记 #49：给个人站选定了画布与纸面双形态', '十一月：关于“最小注意力”的几点观察', '为什么重新开始写公开记录'];
+  const waveBase = Array.from({ length: W_COUNT }, (_, i) => 525 - Math.abs(Math.sin(i * .42) * Math.cos(i * .17)) * 135 - (i % 7 === 0 ? 35 : 0));
+  const waveY = [...waveBase], waveV = Array(W_COUNT).fill(0);
+
+  function stepWave(t) {
+    const r = logSheet.getBoundingClientRect();
+    if (r.right < -80 || r.left > innerWidth + 80) return;
+    const inside = mx >= r.left && mx <= r.right && my >= r.top && my <= r.bottom;
+    const pmx = (mx - r.left) / r.width * 1200, pmy = (my - r.top) / r.height * 720;
+    const activeW = inside ? clamp(Math.round((pmx - 70) / (1060 / (W_COUNT - 1))), 0, W_COUNT - 1) : -1;
+    let d = '';
+    for (let i = 0; i < W_COUNT; i++) {
+      const x = 70 + i * (1060 / (W_COUNT - 1));
+      let ty = waveBase[i] + (reduce ? 0 : Math.sin(t / 700 + i * .35) * 8);
+      if (inside) { const dist = Math.abs(x - pmx); if (dist < 160) ty += clamp(pmy - waveBase[i], -140, 140) * Math.cos((dist / 160) * Math.PI * .5) * .65; }
+      waveV[i] = (waveV[i] + (ty - waveY[i]) * .14) * .78; waveY[i] += waveV[i];
+      if (i === 0) d += `M ${x.toFixed(1)} ${waveY[i].toFixed(1)}`;
+      else { const px = 70 + (i - 1) * (1060 / (W_COUNT - 1)); d += ` Q ${px.toFixed(1)} ${waveY[i - 1].toFixed(1)} ${((px + x) / 2).toFixed(1)} ${((waveY[i - 1] + waveY[i]) / 2).toFixed(1)}`; }
+    }
+    wavePath.setAttribute('d', d);
+    if (activeW >= 0) {
+      waveDot.setAttribute('cx', (70 + activeW * (1060 / (W_COUNT - 1))).toFixed(1));
+      waveDot.setAttribute('cy', waveY[activeW].toFixed(1));
+      waveDot.setAttribute('opacity', '1');
+      logWeek.textContent = `WEEK ${String(activeW + 1).padStart(2, '0')} / 52`;
+      logTitle.textContent = logNotes[activeW % logNotes.length];
+    } else {
+      waveDot.setAttribute('opacity', '0');
+      logWeek.textContent = '52 WEEKS';
+      logTitle.textContent = 'Field Log · 3 篇记录';
+    }
+  }
+
+  const cvBlocks = [...document.querySelectorAll('#cvBlocks .blk')];
+  document.querySelectorAll('#cvRows .row').forEach(row => row.addEventListener('pointerenter', () => {
+    cvBlocks.forEach(b => b.classList.toggle('fill', b.dataset.idx === row.dataset.idx));
+  }));
+
+  function renderCanvas() {
+    if (mobile.matches) return;
+    curScale = scaleAt(pos);
+    camera.style.transform = `scale(${curScale.toFixed(5)}) translate3d(${(-pos * BASE_STEP).toFixed(2)}px,0,0)`;
+    const p = N > 1 ? pos / (N - 1) : 0, active = clamp(Math.round(pos), 0, N - 1);
+    tracker.style.transform = `translateX(${(p * (L - 1) * TICK_STEP - 13.5).toFixed(2)}px)`;
+    tracker.classList.toggle('on', Math.abs(pos - active) < 0.08);
+    if (Math.abs(pos - active) < 0.65) markSeen(slots[active]);
+    if (active > 0) markSeen(slots[active - 1]);
+    if (active < N - 1) markSeen(slots[active + 1]);
+    if (pos > 0.08) hint.classList.add('hide');
+
+    for (const item of slideItems) {
+      const delta = clamp(item.slotIndex - pos, -1.6, 1.6);
+      const x = item.base + delta * item.amp;
+      if (item.el === sunEl) item.el.style.transform = `translate3d(${(x + sunMx).toFixed(1)}px,${sunMy.toFixed(1)}px,0)`;
+      else item.el.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`;
+    }
+  }
+
+  function loop(t) {
+    if (!mobile.matches) {
+      const ir = introSheet.getBoundingClientRect();
+      const inIntro = mx >= ir.left && mx <= ir.right && my >= ir.top && my <= ir.bottom;
+      const tSunX = inIntro && !reduce ? ((mx - (ir.left + ir.width / 2)) / ir.width) * 44 : 0;
+      const tSunY = inIntro && !reduce ? ((my - (ir.top + ir.height / 2)) / ir.height) * 32 : 0;
+      sunMx += (tSunX - sunMx) * .08; sunMy += (tSunY - sunMy) * .08;
+      pos += (targetPos - pos) * (reduce ? .35 : .11);
+      if (Math.abs(targetPos - pos) < 0.0004) pos = targetPos;
+      renderCanvas();
+    }
+    const wr = worksSheet.getBoundingClientRect();
+    if (wr.right > -80 && wr.left < innerWidth + 80) {
+      const inside = mx >= wr.left && mx <= wr.right && my >= wr.top && my <= wr.bottom;
+      const tx = inside ? (mx - wr.left) / wr.width * 1200 : 720 + Math.cos(t / 1500) * 260;
+      const ty = inside ? (my - wr.top) / wr.height * 720 : 360 + Math.sin(t / 950) * 150;
+      lx += (tx - lx) * (reduce ? .3 : .1); ly += (ty - ly) * (reduce ? .3 : .1);
+      lens.style.transform = `translate3d(${(lx - 150).toFixed(1)}px,${(ly - 150).toFixed(1)}px,0)`;
+    }
+    stepIdeas(t); stepWave(t);
+    requestAnimationFrame(loop);
+  }
+
+  const idx = () => clamp(Math.round(targetPos), 0, N - 1);
+  const go = j => { targetPos = clamp(j, 0, N - 1); };
+  addEventListener('wheel', e => {
+    if (mobile.matches) return; e.preventDefault();
+    const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    targetPos = clamp(targetPos + d / (BASE_STEP * curScale * 1.05), 0, N - 1);
+  }, { passive: false });
+
+  let drag = false, dragX = 0, dragBase = 0, dragScale = 0.5, moved = false;
+  stage.addEventListener('dragstart', e => e.preventDefault());
+  stage.addEventListener('pointerdown', e => {
+    if (mobile.matches || e.button !== 0 || e.target.closest('button')) return;
+    drag = true; moved = false; dragX = e.clientX; dragBase = targetPos; dragScale = curScale;
+  });
+  addEventListener('pointermove', e => {
+    if (!drag) return; const dx = e.clientX - dragX;
+    if (!moved && Math.abs(dx) > 6) { moved = true; stage.classList.add('grabbing'); }
+    if (moved) targetPos = clamp(dragBase - (dx * 1.1) / (BASE_STEP * dragScale), 0, N - 1);
+  });
+  const endDrag = () => { if (!drag) return; drag = false; stage.classList.remove('grabbing'); if (moved) setTimeout(() => { moved = false; }, 0); };
+  addEventListener('pointerup', endDrag);
+  addEventListener('pointercancel', endDrag);
+  addEventListener('keydown', e => {
+    if (mobile.matches) return;
+    if (['ArrowRight', 'ArrowDown', 'PageDown'].includes(e.key)) { e.preventDefault(); go(idx() + 1); }
+    if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); go(idx() - 1); }
+  });
+  slots.forEach((sl, i) => sl.addEventListener('click', e => {
+    if (moved) { e.preventDefault(); return; }
+    if (mobile.matches || e.target.closest('.c-contact')) return;
+    if (i !== clamp(Math.round(pos), 0, N - 1)) { e.preventDefault(); go(i); }
+  }));
+  ticks.addEventListener('click', e => { const r = ticks.getBoundingClientRect(); go(Math.round(clamp((e.clientX - r.left) / r.width, 0, 1) * (N - 1))); });
+  $('#cross').addEventListener('click', () => document.body.classList.toggle('debug'));
+  const btn = $('#copy');
+  btn.addEventListener('click', () => { navigator.clipboard?.writeText('3116009647@qq.com'); btn.classList.add('ok'); setTimeout(() => btn.classList.remove('ok'), 1600); });
+  addEventListener('resize', layout); mobile.addEventListener('change', layout);
+  layout(); requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+---
+import { getEntry, render } from 'astro:content';
+import PageLayout from '../layouts/PageLayout.astro';
+import { formatDate } from '../utils/format';
+
+const entry = await getEntry('pages', 'now');
+if (!entry) throw new Error('Missing src/content/pages/now.md');
+const { Content } = await render(entry);
+---
+
+<PageLayout
+  title="Now"
+  subtitle={entry.data.headline}
+  description={`此刻在做什么 — ${entry.data.headline}`}
+  section="now"
+>
+  <p slot="meta" class="meta mono">
+    <span class="live"></span>
+    {entry.data.location} · 更新于 {formatDate(entry.data.updated)}
+  </p>
+
+  <article class="prose">
+    <Content />
+  </article>
+</PageLayout>
+
+<style>
+  .meta {
+    margin: 14px 0 0;
+    font-size: 12.5px;
+    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .live {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 0 4px #00af3f22;
+  }
+</style>

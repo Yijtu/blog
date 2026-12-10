@@ -1,0 +1,193 @@
+---
+import { getCollection } from 'astro:content';
+import PageLayout from '../../layouts/PageLayout.astro';
+import { IDEA_STATUS, formatDate } from '../../utils/format';
+
+const ideas = (await getCollection('ideas', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+const allTags = [...new Set(ideas.flatMap((i) => i.data.tags))];
+---
+
+<PageLayout
+  title="想法"
+  subtitle="数字花园：记录零碎灵感，看着它从萌芽、生长一路落成作品。"
+  section="ideas"
+>
+  <div class="filters" role="tablist" aria-label="按状态筛选想法">
+    <button type="button" class="pill active" data-filter="all">全部 ({ideas.length})</button>
+    {(['seed', 'growing', 'shipped', 'dropped'] as const).map((st) => {
+      const count = ideas.filter((i) => i.data.status === st).length;
+      return count > 0 && (
+        <button type="button" class="pill" data-filter={st}>
+          <span class="status-dot" data-status={st}></span>
+          {IDEA_STATUS[st].label} ({count})
+        </button>
+      );
+    })}
+  </div>
+
+  {allTags.length > 0 && (
+    <div class="tag-bar mono" aria-label="按标签筛选">
+      {allTags.map((tag) => (
+        <button type="button" class="tag-btn" data-tag={tag}>#{tag}</button>
+      ))}
+    </div>
+  )}
+
+  <ul class="list" id="ideaList">
+    {ideas.map((idea) => (
+      <li data-status={idea.data.status} data-tags={idea.data.tags.join(',')}>
+        <a href={`/ideas/${idea.id}`} class="row">
+          <div class="row-top">
+            <span class="title">{idea.data.title}</span>
+            <span class="state mono">
+              <span class="status-dot" data-status={idea.data.status}></span>
+              {IDEA_STATUS[idea.data.status].label}
+            </span>
+          </div>
+          <p class="desc">{idea.data.summary}</p>
+          <div class="foot-meta mono">
+            <span>{formatDate(idea.data.date)}</span>
+            {idea.data.tags.map((t) => <span>#{t}</span>)}
+            {idea.data.relatedWork && <span class="linked">→ 已关联作品</span>}
+          </div>
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  <script is:inline>
+    (() => {
+      const statusBtns = [...document.querySelectorAll('.filters .pill')];
+      const tagBtns = [...document.querySelectorAll('.tag-bar .tag-btn')];
+      const items = [...document.querySelectorAll('#ideaList > li')];
+      let activeStatus = 'all';
+      let activeTag = '';
+
+      const apply = () => {
+        items.forEach((li) => {
+          const okStatus = activeStatus === 'all' || li.getAttribute('data-status') === activeStatus;
+          const tags = (li.getAttribute('data-tags') || '').split(',');
+          const okTag = !activeTag || tags.includes(activeTag);
+          li.hidden = !(okStatus && okTag);
+        });
+      };
+
+      statusBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeStatus = btn.getAttribute('data-filter') || 'all';
+          statusBtns.forEach((b) => b.classList.toggle('active', b === btn));
+          apply();
+        });
+      });
+
+      tagBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const t = btn.getAttribute('data-tag') || '';
+          activeTag = activeTag === t ? '' : t;
+          tagBtns.forEach((b) => b.classList.toggle('active', b.getAttribute('data-tag') === activeTag));
+          apply();
+        });
+      });
+    })();
+  </script>
+</PageLayout>
+
+<style>
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px;
+    border: 1px solid var(--hair);
+    background: var(--sheet);
+    color: var(--muted);
+    font-size: 13px;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .pill:hover,
+  .pill.active {
+    border-color: var(--fg);
+    color: var(--fg);
+  }
+  .tag-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .tag-btn {
+    border: 0;
+    background: transparent;
+    padding: 2px 0;
+    font: inherit;
+    font-size: 12px;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+  .tag-btn:hover,
+  .tag-btn.active {
+    color: var(--blue);
+  }
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--hair);
+  }
+  .list li {
+    border-bottom: 1px solid var(--hair);
+  }
+  .row {
+    display: block;
+    padding: 20px 0;
+  }
+  .row:hover .title {
+    color: var(--blue);
+  }
+  .row-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+  }
+  .title {
+    font-size: 17px;
+    font-weight: 500;
+    transition: color 0.15s;
+  }
+  .state {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .desc {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 14.5px;
+    line-height: 1.65;
+  }
+  .foot-meta {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .linked {
+    color: var(--blue);
+  }
+</style>

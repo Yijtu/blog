@@ -1,0 +1,449 @@
+---
+import { getCollection } from 'astro:content';
+import PageLayout from '../layouts/PageLayout.astro';
+import { profile } from '../data/profile';
+
+const allWorks = (await getCollection('works')).sort((a, b) => b.data.year - a.data.year);
+const featuredWorks = allWorks.filter((w) => w.data.featured);
+---
+
+<PageLayout
+  title={`${profile.name} (${profile.handle})`}
+  subtitle={`${profile.role.zh} · ${profile.location.zh} · ${profile.email}`}
+  description={profile.siteDescription}
+  section="about"
+>
+  <div
+    slot="meta"
+    class="actions no-print"
+    id="cvActions"
+    data-zh-title={`${profile.name} (${profile.handle})`}
+    data-zh-sub={`${profile.role.zh} · ${profile.location.zh} · ${profile.email}`}
+    data-en-title={profile.enName}
+    data-en-sub={`${profile.role.en} · ${profile.location.en} · ${profile.email}`}
+  >
+    <div class="lang-switch" role="group" aria-label="简历语言切换">
+      <button type="button" class="btn active" data-lang="zh">中文简历</button>
+      <button type="button" class="btn" data-lang="en">English CV</button>
+    </div>
+    <div class="right-actions">
+      <button type="button" class="btn" id="copyEmailBtn" data-email={profile.email}>复制邮箱</button>
+      <a class="btn" href="https://github.com/Yijtu" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      <button type="button" class="btn primary" id="printBtn">导出 A4 PDF</button>
+    </div>
+  </div>
+
+  <!-- 中文简历 -->
+  <div class="cv-lang" data-cv="zh">
+    <div class="print-header print-only">
+      <div class="ph-name">{profile.name} <span class="mono">({profile.handle})</span></div>
+      <div class="ph-role">{profile.role.zh}</div>
+      <div class="ph-meta mono">
+        {profile.location.zh} · {profile.email} · github.com/Yijtu · yijtu.github.io
+      </div>
+    </div>
+
+    <section class="sec">
+      <h2 class="mono">概述与核心指标</h2>
+      <p class="bio">{profile.bio.zh}</p>
+      <div class="metrics">
+        {profile.highlights.map((m) => (
+          <div class="m-card">
+            <div class="m-k mono">{m.label}</div>
+            <div class="m-v">{m.value}</div>
+            <p class="m-d">{m.zh}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="sec">
+      <h2 class="mono">核心系统与开源作品</h2>
+      <div class="items">
+        {featuredWorks.map((work) => (
+          <div class="row">
+            <div class="period mono">{work.data.period}</div>
+            <div>
+              <a href={`/works/${work.id}`} class="name">{work.data.title}</a>
+              <span class="role"> · {work.data.role}</span>
+              {work.data.highlight && <div class="hl mono">{work.data.highlight}</div>}
+              <p>{work.data.summary}</p>
+              <div class="tags mono">{work.data.stack.join(' · ')}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="sec">
+      <h2 class="mono">工作履历与教育背景</h2>
+      <div class="items">
+        {profile.experience.map((exp) => (
+          <div class="row">
+            <div class="period mono">{exp.period}</div>
+            <div>
+              <strong class="name">{exp.zh.title}</strong>
+              <span class="role"> · {exp.zh.org}</span>
+              <p>{exp.zh.summary}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="sec">
+      <h2 class="mono">技术能力矩阵</h2>
+      <div class="skill-groups">
+        {profile.skillGroups.map((g) => (
+          <div class="sg">
+            <div class="sg-t">{g.zhTitle}</div>
+            <div class="sg-v mono">{g.items.join(' · ')}</div>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+
+  <!-- 英文简历（全字段 100% 英文对齐） -->
+  <div class="cv-lang" data-cv="en" hidden>
+    <div class="print-header print-only">
+      <div class="ph-name">{profile.enName}</div>
+      <div class="ph-role">{profile.role.en}</div>
+      <div class="ph-meta mono">
+        {profile.location.en} · {profile.email} · github.com/Yijtu · yijtu.github.io
+      </div>
+    </div>
+
+    <section class="sec">
+      <h2 class="mono">Profile &amp; Key Metrics</h2>
+      <p class="bio">{profile.bio.en}</p>
+      <div class="metrics">
+        {profile.highlights.map((m) => (
+          <div class="m-card">
+            <div class="m-k mono">{m.label}</div>
+            <div class="m-v">{m.value}</div>
+            <p class="m-d">{m.en}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="sec">
+      <h2 class="mono">Selected Systems &amp; Open Source</h2>
+      <div class="items">
+        {featuredWorks.map((work) => (
+          <div class="row">
+            <div class="period mono">{work.data.period.replace('至今', 'Present')}</div>
+            <div>
+              <a href={`/works/${work.id}`} class="name">{work.data.en?.title ?? work.data.title}</a>
+              <span class="role"> · {work.data.en?.role ?? work.data.role}</span>
+              {work.data.en?.highlight && <div class="hl mono">{work.data.en.highlight}</div>}
+              <p>{work.data.en?.summary ?? work.data.summary}</p>
+              <div class="tags mono">{work.data.stack.join(' · ')}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="sec">
+      <h2 class="mono">Experience &amp; Education</h2>
+      <div class="items">
+        {profile.experience.map((exp) => (
+          <div class="row">
+            <div class="period mono">{exp.period.replace('至今', 'Present')}</div>
+            <div>
+              <strong class="name">{exp.en.title}</strong>
+              <span class="role"> · {exp.en.org}</span>
+              <p>{exp.en.summary}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="sec">
+      <h2 class="mono">Technical Capabilities</h2>
+      <div class="skill-groups">
+        {profile.skillGroups.map((g) => (
+          <div class="sg">
+            <div class="sg-t">{g.enTitle}</div>
+            <div class="sg-v mono">{g.items.join(' · ')}</div>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+
+  <script is:inline>
+    (() => {
+      const box = document.getElementById('cvActions');
+      const langBtns = [...document.querySelectorAll('[data-lang]')];
+      const panels = [...document.querySelectorAll('[data-cv]')];
+      const h1 = document.querySelector('.page-head h1');
+      const sub = document.querySelector('.page-head .subtitle');
+
+      const applyLang = (lang) => {
+        langBtns.forEach((b) => b.classList.toggle('active', b.getAttribute('data-lang') === lang));
+        panels.forEach((p) => { p.hidden = p.getAttribute('data-cv') !== lang; });
+        const isEn = lang === 'en';
+        if (h1 && box) h1.textContent = box.getAttribute(isEn ? 'data-en-title' : 'data-zh-title') || '';
+        if (sub && box) sub.textContent = box.getAttribute(isEn ? 'data-en-sub' : 'data-zh-sub') || '';
+        document.documentElement.lang = isEn ? 'en' : 'zh-CN';
+      };
+
+      langBtns.forEach((btn) => {
+        btn.addEventListener('click', () => applyLang(btn.getAttribute('data-lang')));
+      });
+      if (new URLSearchParams(location.search).get('lang') === 'en') applyLang('en');
+
+      const copyBtn = document.getElementById('copyEmailBtn');
+      copyBtn?.addEventListener('click', () => {
+        const email = copyBtn.getAttribute('data-email') || '';
+        navigator.clipboard?.writeText(email);
+        const old = copyBtn.textContent;
+        copyBtn.textContent = '已复制 ✓';
+        setTimeout(() => { copyBtn.textContent = old; }, 1500);
+      });
+
+      document.getElementById('printBtn')?.addEventListener('click', () => window.print());
+    })();
+  </script>
+</PageLayout>
+
+<style>
+  .print-only {
+    display: none;
+  }
+  .actions {
+    margin-top: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .lang-switch,
+  .right-actions {
+    display: inline-flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    padding: 5px 12px;
+    border: 1px solid var(--hair);
+    background: var(--sheet);
+    color: var(--muted);
+    font-size: 13px;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .btn:hover,
+  .btn.active {
+    border-color: var(--fg);
+    color: var(--fg);
+  }
+  .btn.primary {
+    border-color: var(--fg);
+    background: var(--fg);
+    color: var(--sheet);
+  }
+  .sec {
+    margin-bottom: 42px;
+  }
+  h2 {
+    margin: 0 0 14px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--hair);
+  }
+  .bio {
+    margin: 0 0 20px;
+    font-size: 15.5px;
+    line-height: 1.8;
+  }
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .m-card {
+    padding: 14px 16px;
+    background: var(--sheet);
+    border: 1px solid var(--hair);
+  }
+  .m-k {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .m-v {
+    margin: 4px 0 6px;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .m-d {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+  .items {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 128px 1fr;
+    gap: 18px;
+    align-items: baseline;
+  }
+  .period {
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .name {
+    font-weight: 500;
+    font-size: 16px;
+  }
+  a.name:hover {
+    color: var(--blue);
+  }
+  .role {
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .hl {
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--fg);
+  }
+  .row p {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 14.5px;
+    line-height: 1.65;
+  }
+  .tags {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--blue);
+  }
+  .skill-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .sg {
+    display: grid;
+    grid-template-columns: 170px 1fr;
+    gap: 16px;
+    align-items: baseline;
+  }
+  .sg-t {
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .sg-v {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+  @media (max-width: 600px) {
+    .metrics,
+    .row,
+    .sg {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+  }
+
+  /* ---------- 专业 A4 纸面 PDF 打印排版 ---------- */
+  @page {
+    size: A4;
+    margin: 13mm 15mm;
+  }
+  @media print {
+    :global(.shell) {
+      max-width: none !important;
+      padding: 0 !important;
+    }
+    :global(.page-head) {
+      display: none !important;
+    }
+    .print-only {
+      display: block !important;
+    }
+    .print-header {
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 1.5px solid #111;
+    }
+    .ph-name {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .ph-role {
+      font-size: 12px;
+      margin-top: 2px;
+      color: #333;
+    }
+    .ph-meta {
+      font-size: 10.5px;
+      margin-top: 4px;
+      color: #555;
+    }
+    .sec {
+      margin-bottom: 16px;
+    }
+    h2 {
+      font-size: 10px;
+      margin-bottom: 8px;
+      padding-bottom: 4px;
+      border-bottom-color: #ccc;
+      color: #444;
+    }
+    .bio {
+      font-size: 11.5px;
+      line-height: 1.55;
+      margin-bottom: 10px;
+    }
+    .metrics {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .m-card {
+      padding: 8px 10px;
+      border-color: #d4d4d4;
+      background: #fff;
+      break-inside: avoid;
+    }
+    .m-k { font-size: 9px; }
+    .m-v { font-size: 13px; margin: 2px 0 3px; }
+    .m-d { font-size: 9.5px; line-height: 1.4; color: #444; }
+    .items { gap: 11px; }
+    .row {
+      grid-template-columns: 98px 1fr;
+      gap: 12px;
+      break-inside: avoid;
+    }
+    .period { font-size: 10.5px; color: #555; }
+    .name { font-size: 12.5px; color: #000; }
+    .role { font-size: 11px; color: #444; }
+    .hl { font-size: 10px; margin-top: 2px; color: #111; }
+    .row p { font-size: 11px; line-height: 1.5; margin-top: 3px; color: #333; }
+    .tags { font-size: 9.5px; margin-top: 3px; color: #056ff7; }
+    .skill-groups { gap: 6px; }
+    .sg { grid-template-columns: 140px 1fr; gap: 10px; break-inside: avoid; }
+    .sg-t { font-size: 11px; }
+    .sg-v { font-size: 10.5px; line-height: 1.45; color: #333; }
+  }
+</style>

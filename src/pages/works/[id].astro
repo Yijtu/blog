@@ -1,0 +1,103 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import PageLayout from '../../layouts/PageLayout.astro';
+import Comments from '../../components/Comments.astro';
+
+export async function getStaticPaths() {
+  const works = await getCollection('works');
+  return works.map((work) => ({
+    params: { id: work.id },
+    props: { work },
+  }));
+}
+
+const { work } = Astro.props;
+const { Content } = await render(work);
+const originIdea = work.data.fromIdea
+  ? await getEntry('ideas', work.data.fromIdea)
+  : undefined;
+---
+
+<PageLayout
+  title={work.data.title}
+  subtitle={work.data.summary}
+  description={work.data.summary}
+  section="works"
+  backHref="/works"
+  backLabel="全部作品"
+>
+  <div slot="meta" class="meta mono">
+    <span>{work.data.period}</span>
+    <span>· {work.data.role}</span>
+    {work.data.links.demo && (
+      <a href={work.data.links.demo} target="_blank" rel="noopener noreferrer">演示 ↗</a>
+    )}
+    {work.data.links.repo && (
+      <a href={work.data.links.repo} target="_blank" rel="noopener noreferrer">源码 ↗</a>
+    )}
+  </div>
+
+  <div class="stack mono">
+    {work.data.stack.map((tech) => <span>{tech}</span>)}
+  </div>
+
+  {originIdea && (
+    <a class="origin" href={`/ideas/${originIdea.id}`}>
+      <span class="mono">← 源自想法</span>
+      <strong>{originIdea.data.title}</strong>
+    </a>
+  )}
+
+  {work.data.cover && <img class="article-cover" src={work.data.cover} alt={work.data.title} loading="lazy" />}
+
+  <article class="prose">
+    <Content />
+  </article>
+
+  <Comments />
+</PageLayout>
+
+<style>
+  .meta {
+    margin-top: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .meta a {
+    color: var(--blue);
+  }
+  .stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+  .stack span {
+    font-size: 12px;
+    padding: 3px 10px;
+    background: var(--sheet);
+    border: 1px solid var(--hair);
+    color: var(--muted);
+  }
+  .origin {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding: 12px 16px;
+    margin-bottom: 32px;
+    background: var(--sheet);
+    border: 1px solid var(--hair);
+    border-left: 3px solid var(--green);
+    font-size: 14px;
+  }
+  .origin .mono {
+    font-size: 12px;
+    color: var(--green);
+  }
+  .origin strong {
+    font-weight: 500;
+  }
+</style>

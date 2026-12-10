@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C · 索引 — 风格预览</title>
+<style>
+  :root{
+    --bg:#ffffff; --fg:#0a0a0a; --muted:#8c8c8c; --line:#0a0a0a; --hair:#e6e6e6; --accent:#ff4d00;
+    --sans:"Helvetica Neue","Inter",-apple-system,"PingFang SC","Microsoft YaHei",Arial,sans-serif;
+    --mono:"JetBrains Mono","SF Mono",Consolas,"Cascadia Mono",monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{--bg:#0a0a0a;--fg:#f2f2f2;--muted:#7a7a7a;--line:#f2f2f2;--hair:#222;--accent:#ff6a26}
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1120px;margin:0 auto;padding:32px 32px 100px}
+  .top{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;font:12px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.04em;padding-bottom:14px;border-bottom:1px solid var(--line)}
+  .top a{color:var(--fg);text-decoration:none}
+  .top a:hover,.top .on{color:var(--accent)}
+  .top .brand{grid-column:span 4}
+  .top nav{grid-column:span 6;display:flex;gap:22px}
+  .top .loc{grid-column:span 2;text-align:right;color:var(--muted)}
+  .name{font-size:clamp(56px,11vw,148px);line-height:.92;letter-spacing:-.045em;font-weight:700;margin:72px 0 28px}
+  .name i{font-style:normal;color:var(--accent)}
+  .meta{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;margin-bottom:96px}
+  .meta p{margin:0;grid-column:span 5;font-size:19px;line-height:1.55}
+  .meta .now{grid-column:8 / span 5;font-size:14px;border-left:1px solid var(--hair);padding-left:20px}
+  .lab{font:11px/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);display:block;margin-bottom:10px}
+  .blk{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;border-top:1px solid var(--line);padding-top:14px;margin-bottom:72px}
+  .blk h2{grid-column:span 3;margin:0;font:12px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.06em}
+  .blk h2 em{font-style:normal;color:var(--muted)}
+  .rows{grid-column:span 9}
+  .r{display:grid;grid-template-columns:70px 1fr 160px 90px;gap:16px;padding:12px 0;border-bottom:1px solid var(--hair);color:var(--fg);text-decoration:none;align-items:baseline}
+  .r:first-child{padding-top:0}
+  .r:hover .t{color:var(--accent)}
+  .r .y,.r .k,.r .x{font:12px/1.5 var(--mono);color:var(--muted)}
+  .r .x{text-align:right}
+  .r .t{font-size:17px;font-weight:500;transition:color .12s}
+  .r .t small{display:block;font-size:13.5px;color:var(--muted);font-weight:400}
+  @media (max-width:760px){
+    .top nav{grid-column:span 12;order:3}.top .brand{grid-column:span 8}.top .loc{grid-column:span 4}
+    .meta p,.meta .now,.blk h2,.rows{grid-column:span 12}.meta .now{border:0;padding:0}
+    .r{grid-template-columns:52px 1fr}.r .k,.r .x{display:none}
+  }
+  footer{display:flex;justify-content:space-between;font:12px/1.5 var(--mono);text-transform:uppercase;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="#">你的名字 / Index</a>
+    <nav><a class="on" href="#">首页</a><a href="#">想法</a><a href="#">作品</a><a href="#">日志</a><a href="#">关于</a></nav>
+    <span class="loc">Shanghai · 2026</span>
+  </div>
+
+  <div class="name">你的名字<i>.</i></div>
+
+  <div class="meta">
+    <p>工程师。做 AI Agent 与开发者工具。这里是我的想法、作品和生活的索引，也是一份持续更新的简历。</p>
+    <div class="now"><span class="lab">● Now — 12.10</span>在做多人 IM 场景下的 Agent 意图一句话播报，顺便在搭这个网站。</div>
+  </div>
+
+  <section class="blk">
+    <h2>作品 <em>(03)</em></h2>
+    <div class="rows">
+      <a class="r" href="#"><span class="y">2026</span><span class="t">DriftGuard<small>多人 IM 场景下的 Agent 防跑偏中间件</small></span><span class="k">TypeScript / MCP</span><span class="x">开源 ↗</span></a>
+      <a class="r" href="#"><span class="y">2025</span><span class="t">项目名称 B<small>一句话说清它解决了什么问题</small></span><span class="k">Go / CLI</span><span class="x">工作</span></a>
+      <a class="r" href="#"><span class="y">2024</span><span class="t">项目名称 C<small>一句话说清它解决了什么问题</small></span><span class="k">Design</span><span class="x">个人</span></a>
+    </div>
+  </section>
+
+  <section class="blk">
+    <h2>想法 <em>(12)</em></h2>
+    <div class="rows">
+      <a class="r" href="#"><span class="y">12.10</span><span class="t">Agent 意图一句话播报</span><span class="k">Agent / IM</span><span class="x">生长中</span></a>
+      <a class="r" href="#"><span class="y">12.02</span><span class="t">把 IM 消息直接变成笔记草稿</span><span class="k">Workflow</span><span class="x">萌芽</span></a>
+      <a class="r" href="#"><span class="y">11.18</span><span class="t">个人站：从想法长到作品</span><span class="k">Web</span><span class="x">已落地</span></a>
+    </div>
+  </section>
+
+  <section class="blk">
+    <h2>日志 <em>(48)</em></h2>
+    <div class="rows">
+      <a class="r" href="#"><span class="y">12.08</span><span class="t">周记 #49：第一次给开源项目提 PR</span><span class="k">周记</span><span class="x">→</span></a>
+      <a class="r" href="#"><span class="y">11.30</span><span class="t">十一月：读完的书和走过的路</span><span class="k">月记</span><span class="x">→</span></a>
+    </div>
+  </section>
+
+  <footer><span>© 2026</span><span>GitHub · Email · RSS</span></footer>
+</div>
+</body>
+</html>
