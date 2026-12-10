@@ -42,7 +42,7 @@ src/data/
 - [x] **S2 内容打磨（真实资料 + 作品/想法联动 + 画布全卡滑动优化）**：已同步陈世杰（Yijtu）真实简历（爱化身科技 / 四川大学数学学院 / 广州 / 1.5 年全栈 AI Agent）、6 篇核心与开源作品（AgentOS / DataOS / BlueprintOS / 医疗 KGQA / 多智能体客服 / 评估平台）、7 篇想法与中英简历页指标重构，并补齐 8 张画布卡片的镜头拉远与大行程字母滑动视差
 - [x] **S3 内容与交互精修（Log / Ideas / Works + 首页直达 + ⌘K）**：新增 Works 分类与量化指标高亮、Ideas 标签筛选、Log 52 周红线脉冲条与上下篇导航、画布星群节点与红弦波峰直达详情、全站 `Ctrl+K / ⌘K` 命令面板
 - [x] **S4 简历精修（About / CV）**：补齐全部核心作品英文元数据实现 100% 双语对齐（支持 `?lang=en`）、专业 A4 纸面 PDF 打印抬头与防断块排版、本地离线 `Inter Variable` + `JetBrains Mono` 字体打包
-- [ ] **S5 上线**：已完成 Pages CMS 写作/传图配置（`.pages.yml` + `/admin`）、草稿与封面图支持、giscus 评论组件、RSS (`/rss.xml`)、404 页与 GitHub Pages 自动部署工作流（`.github/workflows/deploy.yml`）；仅剩最后一步：推送到 GitHub 仓库并在仓库 Settings → Pages 开启 GitHub Actions 部署（及按需填入 giscus ID 开启评论）
+- [x] **S5 上线准备与推库**：已完成 Pages CMS 写作/传图配置（`.pages.yml` + `/admin`）、草稿与封面图支持、giscus 评论组件、RSS (`/rss.xml`)、404 页、CI 自动校验工作流（`.github/workflows/ci.yml`），并已推送至公开仓库 `github.com/Yijtu/blog`；在 Vercel / Cloudflare Pages 导入该仓库即可上线
 - [ ] **S6+ 扩展（按需）**：
   - 全站搜索（Pagefind）
   - 评论（giscus）

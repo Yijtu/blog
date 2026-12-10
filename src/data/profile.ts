@@ -35,7 +35,7 @@ export const profile = {
 
   // 访客评论（giscus，基于 GitHub Discussions）：在 https://giscus.app 获取 repoId 与 categoryId 后填入即可自动启用
   giscus: {
-    repo: 'Yijtu/Yijtu.github.io',
+    repo: 'Yijtu/blog',
     repoId: '',
     category: 'Announcements',
     categoryId: '',
