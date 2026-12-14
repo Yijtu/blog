@@ -1,0 +1,787 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+---
+
+<PageLayout
+  title="Craft"
+  description="陈世杰 (Yijtu) 交互工程展厅：Agent 公式、双时态 DAG、贝叶斯实体消歧、评测加速、Swarm 隐私路由与最小注意力 Recap。"
+  section="craft"
+  bare={true}
+  width="full"
+>
+  <!-- 全宽 3 列自由瀑布流展厅（对标 rauno.me/craft 的 masonry 3-column 节奏） -->
+  <div class="masonry">
+    <!-- ==================== COLUMN 1 ==================== -->
+    <div class="col">
+      <!-- 01 · Agent 核心公式拆解器 -->
+      <article class="tile dark" style="--i:0">
+        <div class="stage">
+          <div class="formula-eq mono" id="formulaEq">
+            <button type="button" class="ftok on" data-f="agent">Agent</button>
+            <span class="fop">=</span>
+            <button type="button" class="ftok" data-f="llm">LLM</button>
+            <span class="fop">+</span>
+            <button type="button" class="ftok" data-f="tool">Tool</button>
+            <span class="fop">+</span>
+            <button type="button" class="ftok" data-f="context">Context</button>
+            <span class="fop">=</span>
+            <span class="fdim">LLM</span>
+            <span class="fop">+</span>
+            <button type="button" class="ftok" data-f="harness">Harness</button>
+          </div>
+          <p class="formula-note" id="formulaNote">
+            不把 Agent 当作黑盒对话机器人：模型提供概率推理，Tool 与 Context 共同构成受控的 Harness 护栏。
+          </p>
+        </div>
+        <footer class="tile-foot">
+          <span>Agent Equation</span>
+          <span class="mono">Methodology · 2026</span>
+        </footer>
+      </article>
+
+      <!-- 02 · IM Agent 最小注意力 Recap + Emoji 刹车器 -->
+      <article class="tile soft" style="--i:3">
+        <div class="stage recap-stage">
+          <div class="seg" role="tablist" aria-label="模拟 Agent 执行状态">
+            <button type="button" class="sbtn on" data-recap="run">正常执行</button>
+            <button type="button" class="sbtn" data-recap="drift">偏航拦截</button>
+          </div>
+
+          <div class="im-slot" id="imSlot">
+            <span class="im-lamp" id="imLamp"></span>
+            <div class="im-text">
+              <div id="imLine">正在合并 @张三 与 @李四 的接口意见，准备更新 auth.md（不改业务代码）</div>
+              <small class="mono" id="imSub">SCOPE: DOCS ONLY · DRIFT 0.08</small>
+            </div>
+          </div>
+
+          <div class="emoji-bar" aria-label="零打字 Emoji 控制">
+            <button type="button" class="ebtn" data-emoji="pause">✋ 暂停</button>
+            <button type="button" class="ebtn" data-emoji="sync">🔄 重读群聊</button>
+            <button type="button" class="ebtn" data-emoji="stop">👎 终止</button>
+          </div>
+        </div>
+        <footer class="tile-foot">
+          <span>Calm Agent HUD · IM Recap</span>
+          <span class="mono">Idea Prototype · 2026</span>
+        </footer>
+      </article>
+
+      <!-- 03 · Sandbox 拒绝检测器与 WS 审批桥 -->
+      <article class="tile" style="--i:6">
+        <div class="stage sb-stage">
+          <div class="seg">
+            <button type="button" class="sbtn on" data-sb="blocked">沙盒拦截 (EPERM)</button>
+            <button type="button" class="sbtn" data-sb="normal">普通 Shell 报错</button>
+          </div>
+          <div class="sb-term mono" id="sbTerm">
+            <div>$ curl https://api.prod/deploy</div>
+            <div class="sb-err" id="sbErr">srt-win: RestrictedToken denied network access (EPERM)</div>
+          </div>
+          <div class="sb-res" id="sbRes">
+            <span class="sb-badge warn mono" id="sbBadge">SANDBOX DENY → WS HITL</span>
+            <span id="sbMsg">纯函数判定为沙盒主动拦截，挂起并经 WebSocket fail-closed 桥请求人工审批。</span>
+          </div>
+        </div>
+        <footer class="tile-foot">
+          <span>Sandbox Guard &amp; HITL Bridge</span>
+          <span class="mono">AgentOS · 2026</span>
+        </footer>
+      </article>
+    </div>
+
+    <!-- ==================== COLUMN 2 ==================== -->
+    <div class="col">
+      <!-- 04 · 双时态 AND/OR 支撑 DAG 模拟器 -->
+      <article class="tile" style="--i:1">
+        <div class="stage dag-stage">
+          <div class="seg" role="tablist" aria-label="切换双时态演进阶段">
+            <button type="button" class="sbtn on" data-dag="t1">T1 初始</button>
+            <button type="button" class="sbtn" data-dag="t2">T2 替代保留</button>
+            <button type="button" class="sbtn" data-dag="t3">T3 级联撤回</button>
+          </div>
+
+          <svg class="dag-svg" viewBox="0 0 520 210" role="img" aria-label="双时态 AND/OR 支撑图">
+            <path id="deA" d="M 146 54 C 186 54, 186 105, 224 105" class="de on" />
+            <path id="deB" d="M 146 156 C 186 156, 186 105, 224 105" class="de on" />
+            <line id="deC" x1="342" y1="105" x2="386" y2="105" class="de on" />
+
+            <g id="dnA" class="dn on">
+              <rect x="12" y="24" width="134" height="60" rx="6" />
+              <text x="24" y="47" class="dk">ERP · A</text>
+              <text x="24" y="68" class="dt" id="dnAt">Valid [T1, ∞)</text>
+            </g>
+
+            <g id="dnB" class="dn on">
+              <rect x="12" y="126" width="134" height="60" rx="6" />
+              <text x="24" y="149" class="dk">CRM · B</text>
+              <text x="24" y="170" class="dt" id="dnBt">Valid [T1, ∞)</text>
+            </g>
+
+            <g id="dnG" class="dn on">
+              <rect x="224" y="68" width="118" height="74" rx="6" />
+              <text x="236" y="92" class="dk">OR-GATE</text>
+              <text x="236" y="113" class="dt" id="dnGt">Support {`{A, B}`}</text>
+              <text x="236" y="130" class="ds" id="dnGs">双依据支撑</text>
+            </g>
+
+            <g id="dnD" class="dn on">
+              <rect x="386" y="68" width="122" height="74" rx="6" />
+              <text x="398" y="92" class="dk">CLAIM</text>
+              <text x="398" y="113" class="dt" id="dnDt">Active · v1</text>
+              <text x="398" y="130" class="ds" id="dnDs">✓ 核验通过</text>
+            </g>
+          </svg>
+
+          <p class="dag-desc" id="dagDesc">
+            T1：两条业务依据共同支撑派生事实，发布网关核验来源时效通过。
+          </p>
+        </div>
+        <footer class="tile-foot">
+          <span>Bi-Temporal AND/OR Support DAG</span>
+          <span class="mono">DataOS · 2026</span>
+        </footer>
+      </article>
+
+      <!-- 05 · 贝叶斯最小期望代价实体消歧交互器 -->
+      <article class="tile soft" style="--i:4">
+        <div class="stage bayes-stage">
+          <div class="bayes-head mono">
+            <span>POSTERIOR P(SAME)</span>
+            <strong id="bayesP">0.78</strong>
+          </div>
+
+          <div class="slider-wrap">
+            <input id="bayesSlider" type="range" min="0" max="100" value="78" aria-label="同指后验概率" />
+            <div class="floor-mark mono" title="matchFloor = 0.82 硬红线">matchFloor 0.82</div>
+          </div>
+
+          <div class="cost-bars mono">
+            <div class="cbar">
+              <span>match</span>
+              <div class="ctrack"><div class="cfill" id="cfMatch"></div></div>
+              <span id="cvMatch">2.20</span>
+            </div>
+            <div class="cbar">
+              <span>clarify</span>
+              <div class="ctrack"><div class="cfill" id="cfClarify"></div></div>
+              <span id="cvClarify">1.20</span>
+            </div>
+            <div class="cbar">
+              <span>create</span>
+              <div class="ctrack"><div class="cfill" id="cfCreate"></div></div>
+              <span id="cvCreate">2.34</span>
+            </div>
+          </div>
+
+          <div class="bayes-verdict" id="bayesVerdict">
+            <span class="mono">DECISION →</span>
+            <strong id="bayesAct">CLARIFY（低于 matchFloor 红线，避免误合并）</strong>
+          </div>
+        </div>
+        <footer class="tile-foot">
+          <span>Bayesian Min-Expected-Cost Resolution</span>
+          <span class="mono">DataOS · 2026</span>
+        </footer>
+      </article>
+    </div>
+
+    <!-- ==================== COLUMN 3 ==================== -->
+    <div class="col">
+      <!-- 06 · 75 行端到端评测 4.1× 提速对照 -->
+      <article class="tile" style="--i:2">
+        <div class="stage eval-stage">
+          <div class="seg">
+            <button type="button" class="sbtn" data-eval="before">Baseline</button>
+            <button type="button" class="sbtn on" data-eval="after">Optimized · 4.1×</button>
+          </div>
+
+          <div class="eval-num mono" id="evalNum">7.3 min</div>
+
+          <div class="lanes mono">
+            <div class="lane">
+              <span>Runtime</span>
+              <div class="ltrack"><div class="lfill ok" id="lf1" style="width:14%"></div></div>
+              <span id="lv1">0.6m</span>
+            </div>
+            <div class="lane">
+              <span>Parallel</span>
+              <div class="ltrack"><div class="lfill ok" id="lf2" style="width:28%"></div></div>
+              <span id="lv2">5.1m</span>
+            </div>
+            <div class="lane">
+              <span>Cache</span>
+              <div class="ltrack"><div class="lfill blue" id="lf3" style="width:12%"></div></div>
+              <span id="lv3">1.6m</span>
+            </div>
+          </div>
+        </div>
+        <footer class="tile-foot">
+          <span>75-Row E2E Eval Speedup</span>
+          <span class="mono">AgentOS · 2026</span>
+        </footer>
+      </article>
+
+      <!-- 07 · Swarm ContextGovernor 隐私路由矩阵 -->
+      <article class="tile dark" style="--i:5">
+        <div class="stage swarm-stage">
+          <div class="seg dark-seg">
+            <button type="button" class="sbtn on" data-scope="public">public</button>
+            <button type="button" class="sbtn" data-scope="subgroup">subgroup-only</button>
+            <button type="button" class="sbtn" data-scope="private">private</button>
+          </div>
+
+          <svg class="swarm-svg" viewBox="0 0 360 150" aria-label="Swarm 隐私路由拓扑">
+            <line id="sl1" x1="66" y1="75" x2="180" y2="34" class="sl on" />
+            <line id="sl2" x1="66" y1="75" x2="180" y2="116" class="sl on" />
+            <line id="sl3" x1="180" y1="34" x2="294" y2="75" class="sl on" />
+            <line id="sl4" x1="180" y1="116" x2="294" y2="75" class="sl on" />
+
+            <g class="sn on"><circle cx="66" cy="75" r="22" /><text x="66" y="79">Lead</text></g>
+            <g id="snA" class="sn on"><circle cx="180" cy="34" r="20" /><text x="180" y="38">Sub A</text></g>
+            <g id="snB" class="sn on"><circle cx="180" cy="116" r="20" /><text x="180" y="120">Sub B</text></g>
+            <g id="snExt" class="sn on"><circle cx="294" cy="75" r="22" /><text x="294" y="79">Audit</text></g>
+          </svg>
+
+          <p class="swarm-note mono" id="swarmNote">PUBLIC · 全群可见 · 附带相关性过滤</p>
+        </div>
+        <footer class="tile-foot">
+          <span>Swarm ContextGovernor</span>
+          <span class="mono">AgentOS · 2026</span>
+        </footer>
+      </article>
+
+      <!-- 08 · BlueprintOS CAD 造价本体链路 -->
+      <article class="tile soft" style="--i:7">
+        <div class="stage bp-stage">
+          <div class="seg">
+            <button type="button" class="sbtn on" data-bp="tray">电气桥架</button>
+            <button type="button" class="sbtn" data-bp="bridge">桥梁构件</button>
+          </div>
+
+          <ol class="bp-steps" id="bpSteps">
+            <li><span class="mono">01</span><strong id="bp1">CAD 双线去重（314 段 / 20 规格组）</strong></li>
+            <li><span class="mono">02</span><strong id="bp2">桥架类型 / 截面 / 敷设本体标准化</strong></li>
+            <li><span class="mono">03</span><strong id="bp3">确定性造价计算公式工具化调用</strong></li>
+            <li><span class="mono">04</span><strong id="bp4">结构化工程量清单自动拆分落地</strong></li>
+          </ol>
+        </div>
+        <footer class="tile-foot">
+          <span>BlueprintOS CAD → Ontology</span>
+          <span class="mono">Domain Delivery · 2026</span>
+        </footer>
+      </article>
+    </div>
+  </div>
+
+  <script is:inline>
+    (() => {
+      // 01 · Agent 公式拆解
+      const fMap = {
+        agent: '不把 Agent 当作黑盒对话机器人：模型提供概率推理，Tool 与 Context 共同构成受控的 Harness 护栏。',
+        llm: 'LLM：负责语义理解、规划与决策推理的概率内核，本身无状态、不直接接触外部副作用。',
+        tool: 'Tool(Env)：连接代码库、Sandbox、数据库、CAD 与 IM 的确定性执行手臂，杜绝大模型心算与幻觉。',
+        context: 'Context：Prompt、Memory、工具描述与多轮对话的动态治理（过滤、隐私路由、摘要裁剪）。',
+        harness: 'Harness = Tool + Context：围绕 LLM 搭建的运行时抽象、沙盒拦截、权限审批与确定性评测门禁。',
+      };
+      const fNote = document.getElementById('formulaNote');
+      document.querySelectorAll('.ftok').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.ftok').forEach((b) => b.classList.toggle('on', b === btn));
+          if (fNote) fNote.textContent = fMap[btn.getAttribute('data-f')] || '';
+        });
+      });
+
+      // 02 · IM Agent 最小注意力 Recap
+      const imSlot = document.getElementById('imSlot');
+      const imLine = document.getElementById('imLine');
+      const imSub = document.getElementById('imSub');
+      const setRecap = (mode) => {
+        if (!imSlot || !imLine || !imSub) return;
+        imSlot.dataset.state = mode;
+        if (mode === 'run') {
+          imLine.textContent = '正在合并 @张三 与 @李四 的接口意见，准备更新 auth.md（不改业务代码）';
+          imSub.textContent = 'SCOPE: DOCS ONLY · DRIFT 0.08';
+        } else if (mode === 'drift') {
+          imLine.textContent = '原意图是查日志，检测到 Agent 准备重启生产容器 — 已自动挂起';
+          imSub.textContent = 'DRIFT 0.91 · AUTO-PAUSED · @Yijtu';
+        } else if (mode === 'pause') {
+          imLine.textContent = '收到 ✋ 指令：已在当前工具调用前安全暂停，等待你的纠偏';
+          imSub.textContent = 'PAUSED BY REACTION · 0 TYPING';
+        } else if (mode === 'sync') {
+          imLine.textContent = '收到 🔄 指令：已重读群里最新 3 条插话并刷新意图锚点';
+          imSub.textContent = 'CONTEXT RESYNCED · RESUMING';
+        } else if (mode === 'stop') {
+          imLine.textContent = '收到 👎 指令：已终止本次执行并撤销未提交的草稿更改';
+          imSub.textContent = 'ABORTED CLEANLY · NO SIDE EFFECTS';
+        }
+      };
+      document.querySelectorAll('[data-recap]').forEach((b) => {
+        b.addEventListener('click', () => {
+          document.querySelectorAll('[data-recap]').forEach((x) => x.classList.toggle('on', x === b));
+          setRecap(b.getAttribute('data-recap'));
+        });
+      });
+      document.querySelectorAll('[data-emoji]').forEach((b) => {
+        b.addEventListener('click', () => setRecap(b.getAttribute('data-emoji')));
+      });
+
+      // 03 · Sandbox 检测器
+      const sbErr = document.getElementById('sbErr');
+      const sbBadge = document.getElementById('sbBadge');
+      const sbMsg = document.getElementById('sbMsg');
+      document.querySelectorAll('[data-sb]').forEach((b) => {
+        b.addEventListener('click', () => {
+          document.querySelectorAll('[data-sb]').forEach((x) => x.classList.toggle('on', x === b));
+          const blocked = b.getAttribute('data-sb') === 'blocked';
+          if (sbErr) sbErr.textContent = blocked
+            ? 'srt-win: RestrictedToken denied network access (EPERM)'
+            : 'bash: jq: command not found (exit 127)';
+          if (sbBadge) {
+            sbBadge.textContent = blocked ? 'SANDBOX DENY → WS HITL' : 'SHELL ERROR → AGENT RETRY';
+            sbBadge.classList.toggle('warn', blocked);
+          }
+          if (sbMsg) sbMsg.textContent = blocked
+            ? '纯函数判定为沙盒主动拦截，挂起并经 WebSocket fail-closed 桥请求人工审批。'
+            : '判定为普通环境报错，直接交回 Agent 自行修复重试，不打扰人工审批。';
+        });
+      });
+
+      // 04 · 双时态 AND/OR DAG
+      const dagStates = {
+        t1: {
+          a: 'on', b: 'on', g: 'on', d: 'on', ea: 'on', eb: 'on', ec: 'on',
+          at: 'Valid [T1, ∞)', bt: 'Valid [T1, ∞)', gt: 'Support {A, B}', gs: '双依据支撑',
+          dt: 'Active · v1', ds: '✓ 核验通过',
+          desc: 'T1：两条业务依据共同支撑派生事实，发布网关核验来源时效通过。',
+        },
+        t2: {
+          a: 'off', b: 'on', g: 'on', d: 'on', ea: 'off', eb: 'on', ec: 'on',
+          at: 'Expired @ T2', bt: 'Valid [T1, ∞)', gt: 'Support {B}', gs: '替代依据保留',
+          dt: 'Active · v2', ds: '✓ 仍有效',
+          desc: 'T2：ERP 依据 #A 过期，但 OR 门检测到 CRM 替代依据 #B 仍有效，派生结论保留并更新溯源。',
+        },
+        t3: {
+          a: 'off', b: 'off', g: 'bad', d: 'bad', ea: 'off', eb: 'off', ec: 'bad',
+          at: 'Expired @ T2', bt: 'Revoked @ T3', gt: 'Support ∅', gs: '无有效支撑',
+          dt: 'Retracted', ds: '✕ 拦截发布',
+          desc: 'T3：最后一条支撑依据失效，触发依赖索引级联撤回，发布网关自动拦截过期 Claim。',
+        },
+      };
+      document.querySelectorAll('[data-dag]').forEach((b) => {
+        b.addEventListener('click', () => {
+          document.querySelectorAll('[data-dag]').forEach((x) => x.classList.toggle('on', x === b));
+          const s = dagStates[b.getAttribute('data-dag')];
+          if (!s) return;
+          const setCls = (id, base, st) => { const el = document.getElementById(id); if (el) el.setAttribute('class', `${base} ${st}`); };
+          setCls('dnA', 'dn', s.a); setCls('dnB', 'dn', s.b); setCls('dnG', 'dn', s.g); setCls('dnD', 'dn', s.d);
+          setCls('deA', 'de', s.ea); setCls('deB', 'de', s.eb); setCls('deC', 'de', s.ec);
+          document.getElementById('dnAt').textContent = s.at;
+          document.getElementById('dnBt').textContent = s.bt;
+          document.getElementById('dnGt').textContent = s.gt;
+          document.getElementById('dnGs').textContent = s.gs;
+          document.getElementById('dnDt').textContent = s.dt;
+          document.getElementById('dnDs').textContent = s.ds;
+          document.getElementById('dagDesc').textContent = s.desc;
+        });
+      });
+
+      // 05 · 贝叶斯最小期望代价实体消歧器
+      const slider = document.getElementById('bayesSlider');
+      const updateBayes = () => {
+        if (!slider) return;
+        const p = Number(slider.value) / 100;
+        // 代价矩阵：过合并（不同实体误合并）代价=10，漏合并（新建）代价=3，人工/上下文澄清代价=1.2
+        const cMatch = (1 - p) * 10;
+        const cCreate = p * 3;
+        const cClarify = 1.2;
+        const maxC = 10;
+
+        document.getElementById('bayesP').textContent = p.toFixed(2);
+        document.getElementById('cvMatch').textContent = cMatch.toFixed(2);
+        document.getElementById('cvClarify').textContent = cClarify.toFixed(2);
+        document.getElementById('cvCreate').textContent = cCreate.toFixed(2);
+
+        const setBar = (id, v, win) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.style.width = `${Math.min(100, (v / maxC) * 100)}%`;
+          el.classList.toggle('win', win);
+        };
+
+        let decision = 'clarify';
+        if (p >= 0.82 && cMatch <= cClarify && cMatch <= cCreate) decision = 'match';
+        else if (cCreate <= cClarify && cCreate < cMatch) decision = 'create';
+
+        setBar('cfMatch', cMatch, decision === 'match');
+        setBar('cfClarify', cClarify, decision === 'clarify');
+        setBar('cfCreate', cCreate, decision === 'create');
+
+        const act = document.getElementById('bayesAct');
+        if (act) {
+          act.textContent =
+            decision === 'match'
+              ? 'MATCH（过 matchFloor 红线且期望代价最低）'
+              : decision === 'create'
+                ? 'CREATE（低概率同指，安全新建独立实体）'
+                : p >= 0.82
+                  ? 'CLARIFY（澄清代价仍低于误合并风险）'
+                  : 'CLARIFY（低于 matchFloor 0.82 红线，禁止硬合并）';
+        }
+      };
+      slider?.addEventListener('input', updateBayes);
+      updateBayes();
+
+      // 06 · 评测 4.1x 加速对照
+      document.querySelectorAll('[data-eval]').forEach((b) => {
+        b.addEventListener('click', () => {
+          document.querySelectorAll('[data-eval]').forEach((x) => x.classList.toggle('on', x === b));
+          const opt = b.getAttribute('data-eval') === 'after';
+          document.getElementById('evalNum').textContent = opt ? '7.3 min' : '30.0 min';
+          const setL = (id, valId, w, v, fast) => {
+            const el = document.getElementById(id);
+            el.style.width = w;
+            el.className = `lfill ${fast ? 'ok' : 'slow'}`;
+            document.getElementById(valId).textContent = v;
+          };
+          setL('lf1', 'lv1', opt ? '14%' : '58%', opt ? '0.6m' : '5.8m', opt);
+          setL('lf2', 'lv2', opt ? '28%' : '96%', opt ? '5.1m' : '19.4m', opt);
+          setL('lf3', 'lv3', opt ? '12%' : '46%', opt ? '1.6m' : '4.8m', opt);
+        });
+      });
+
+      // 07 · Swarm 隐私路由
+      const swarmMap = {
+        public: { a: true, b: true, ext: true, l1: true, l2: true, l3: true, l4: true, txt: 'PUBLIC · 全群可见 · 附带相关性过滤' },
+        subgroup: { a: true, b: true, ext: false, l1: true, l2: true, l3: false, l4: false, txt: 'SUBGROUP-ONLY · 仅子群内流转 · 对外裁剪摘要' },
+        private: { a: true, b: false, ext: false, l1: true, l2: false, l3: false, l4: false, txt: 'PRIVATE · 点对点加密投递 · 零敏感外泄' },
+      };
+      document.querySelectorAll('[data-scope]').forEach((b) => {
+        b.addEventListener('click', () => {
+          document.querySelectorAll('[data-scope]').forEach((x) => x.classList.toggle('on', x === b));
+          const s = swarmMap[b.getAttribute('data-scope')];
+          if (!s) return;
+          document.getElementById('snA').setAttribute('class', `sn ${s.a ? 'on' : 'off'}`);
+          document.getElementById('snB').setAttribute('class', `sn ${s.b ? 'on' : 'off'}`);
+          document.getElementById('snExt').setAttribute('class', `sn ${s.ext ? 'on' : 'off'}`);
+          document.getElementById('sl1').setAttribute('class', `sl ${s.l1 ? 'on' : 'off'}`);
+          document.getElementById('sl2').setAttribute('class', `sl ${s.l2 ? 'on' : 'off'}`);
+          document.getElementById('sl3').setAttribute('class', `sl ${s.l3 ? 'on' : 'off'}`);
+          document.getElementById('sl4').setAttribute('class', `sl ${s.l4 ? 'on' : 'off'}`);
+          document.getElementById('swarmNote').textContent = s.txt;
+        });
+      });
+
+      // 08 · BlueprintOS 领域切换
+      const bpMap = {
+        tray: [
+          'CAD 双线去重（314 段 / 20 规格组）',
+          '桥架类型 / 截面 / 敷设本体标准化',
+          '确定性造价计算公式工具化调用',
+          '结构化工程量清单自动拆分落地',
+        ],
+        bridge: [
+          'CAD 桥梁平纵断面构件图纸识别',
+          '桩基 / 墩台 / 梁板层级语义本体',
+          '钢筋与混凝土工程量规则工具映射',
+          '沉淀可复用桥梁造价行业本体资产',
+        ],
+      };
+      document.querySelectorAll('[data-bp]').forEach((b) => {
+        b.addEventListener('click', () => {
+          document.querySelectorAll('[data-bp]').forEach((x) => x.classList.toggle('on', x === b));
+          const arr = bpMap[b.getAttribute('data-bp')];
+          if (!arr) return;
+          arr.forEach((txt, i) => {
+            const el = document.getElementById(`bp${i + 1}`);
+            if (el) el.textContent = txt;
+          });
+        });
+      });
+    })();
+  </script>
+</PageLayout>
+
+<style>
+  /* 全宽 3 列瀑布流 */
+  .masonry {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    align-items: start;
+  }
+
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .tile {
+    display: flex;
+    flex-direction: column;
+    background: var(--sheet);
+    border: 1px solid var(--hair);
+    border-radius: 10px;
+    overflow: hidden;
+    opacity: 0;
+    animation: tileIn 0.55s var(--ease) calc(var(--i) * 55ms + 40ms) forwards;
+  }
+  .tile.soft {
+    background: color-mix(in srgb, var(--bg) 52%, var(--sheet));
+  }
+  .tile.dark {
+    background: #111111;
+    border-color: #242424;
+    color: #f2f2f2;
+  }
+
+  .stage {
+    padding: 28px 24px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .tile-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 12px 20px 14px;
+    font-size: 12.5px;
+    color: var(--muted);
+    border-top: 1px solid color-mix(in srgb, var(--hair) 65%, transparent);
+  }
+  .tile.dark .tile-foot {
+    border-top-color: #242424;
+    color: #888;
+  }
+  .tile-foot span:first-child {
+    color: var(--fg);
+    font-weight: 500;
+  }
+  .tile.dark .tile-foot span:first-child {
+    color: #ececec;
+  }
+
+  /* 通用小胶囊切换器 */
+  .seg {
+    display: inline-flex;
+    align-self: flex-start;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--fg) 5%, transparent);
+  }
+  .dark-seg {
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .sbtn {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: 12px/1 var(--sans);
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .sbtn.on {
+    background: var(--sheet);
+    color: var(--fg);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  }
+  .dark-seg .sbtn { color: #8c8c8c; }
+  .dark-seg .sbtn.on { background: #262626; color: #fff; }
+
+  /* 01 · Formula */
+  .formula-eq {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 15px;
+    padding: 14px 0 4px;
+  }
+  .ftok {
+    border: 1px solid #333;
+    background: #1b1b1b;
+    color: #d4d4d4;
+    font: inherit;
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .ftok:hover { border-color: #666; color: #fff; }
+  .ftok.on { background: var(--yellow-bg); border-color: var(--yellow-bg); color: #111; font-weight: 500; }
+  .fop, .fdim { color: #666; font-size: 14px; }
+  .formula-note {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: #b4b4b4;
+    min-height: 48px;
+  }
+
+  /* 02 · IM Recap */
+  .im-slot {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 14px 16px;
+    border-radius: 8px;
+    background: var(--sheet);
+    border: 1px solid var(--hair);
+    transition: border-color 0.2s;
+  }
+  .im-lamp {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-top: 6px;
+    flex: 0 0 auto;
+    background: var(--green);
+    box-shadow: 0 0 0 5px #00af3f22;
+    transition: background 0.2s, box-shadow 0.2s;
+  }
+  .im-slot[data-state='drift'] { border-color: var(--orange); }
+  .im-slot[data-state='drift'] .im-lamp { background: var(--orange); box-shadow: 0 0 0 5px #ff4d0024; }
+  .im-slot[data-state='pause'] .im-lamp { background: #d4a300; box-shadow: 0 0 0 5px #ffef0040; }
+  .im-slot[data-state='stop'] .im-lamp { background: var(--red); box-shadow: 0 0 0 5px #f4280024; }
+  .im-text { font-size: 13.5px; line-height: 1.55; }
+  .im-text small { display: block; margin-top: 6px; font-size: 11px; color: var(--muted); }
+  .emoji-bar { display: flex; gap: 8px; flex-wrap: wrap; }
+  .ebtn {
+    border: 1px solid var(--hair);
+    background: var(--sheet);
+    color: var(--fg);
+    font: 12px/1 var(--sans);
+    padding: 6px 10px;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.12s;
+  }
+  .ebtn:hover { border-color: var(--fg); }
+  .ebtn:active { transform: scale(0.96); }
+
+  /* 03 · Sandbox */
+  .sb-term {
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: #111;
+    color: #d4d4d4;
+    font-size: 12px;
+    line-height: 1.65;
+  }
+  .sb-err { color: #ff7b72; margin-top: 4px; }
+  .sb-res { display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .sb-badge {
+    align-self: flex-start;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--blue) 12%, transparent);
+    color: var(--blue);
+  }
+  .sb-badge.warn {
+    background: color-mix(in srgb, var(--orange) 14%, transparent);
+    color: var(--orange);
+  }
+
+  /* 04 · Bi-Temporal DAG */
+  .dag-svg { width: 100%; height: auto; display: block; }
+  .de { fill: none; stroke: var(--line); stroke-width: 1.8; transition: stroke 0.25s, opacity 0.25s; }
+  .de.on { stroke: var(--fg); }
+  .de.off { stroke: var(--hair); stroke-dasharray: 4 4; }
+  .de.bad { stroke: var(--red); stroke-dasharray: 4 4; }
+  .dn rect { fill: var(--sheet); stroke: var(--hair); stroke-width: 1.5; transition: stroke 0.25s, opacity 0.25s; }
+  .dn.on rect { stroke: var(--fg); }
+  .dn.off { opacity: 0.4; }
+  .dn.bad rect { stroke: var(--red); }
+  .dk { font: 500 10px/1 var(--mono); fill: var(--muted); }
+  .dt { font: 500 13px/1 var(--sans); fill: var(--fg); }
+  .ds { font: 400 11px/1 var(--sans); fill: var(--muted); }
+  .dn.bad .dt, .dn.bad .ds { fill: var(--red); }
+  .dag-desc { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  /* 05 · Bayes */
+  .bayes-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 11.5px; color: var(--muted); }
+  .bayes-head strong { font-size: 28px; color: var(--fg); font-weight: 500; letter-spacing: -0.04em; }
+  .slider-wrap { position: relative; padding-bottom: 18px; }
+  .slider-wrap input { width: 100%; accent-color: var(--fg); cursor: pointer; }
+  .floor-mark {
+    position: absolute;
+    left: 82%;
+    bottom: 0;
+    transform: translateX(-50%);
+    font-size: 10.5px;
+    color: var(--red);
+    white-space: nowrap;
+  }
+  .cost-bars { display: flex; flex-direction: column; gap: 10px; font-size: 12px; }
+  .cbar { display: grid; grid-template-columns: 56px 1fr 40px; gap: 10px; align-items: center; }
+  .ctrack { height: 8px; border-radius: 99px; background: color-mix(in srgb, var(--fg) 8%, transparent); overflow: hidden; }
+  .cfill { height: 100%; border-radius: 99px; background: var(--line); transition: width 0.12s ease, background 0.2s; }
+  .cfill.win { background: var(--blue); }
+  .bayes-verdict {
+    padding-top: 10px;
+    border-top: 1px solid var(--hair);
+    font-size: 12.5px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .bayes-verdict .mono { font-size: 11px; color: var(--muted); }
+  .bayes-verdict strong { font-weight: 500; color: var(--fg); }
+
+  /* 06 · Eval */
+  .eval-num { font-size: 38px; font-weight: 500; letter-spacing: -0.04em; line-height: 1; }
+  .lanes { display: flex; flex-direction: column; gap: 10px; font-size: 12px; }
+  .lane { display: grid; grid-template-columns: 64px 1fr 44px; gap: 10px; align-items: center; }
+  .ltrack { height: 10px; border-radius: 99px; background: color-mix(in srgb, var(--fg) 6%, transparent); overflow: hidden; }
+  .lfill { height: 100%; border-radius: 99px; transition: width 0.55s var(--ease), background 0.3s; }
+  .lfill.ok { background: var(--green); }
+  .lfill.blue { background: var(--blue); }
+  .lfill.slow { background: var(--orange); }
+
+  /* 07 · Swarm */
+  .swarm-svg { width: 100%; height: auto; display: block; }
+  .sl { stroke: #333; stroke-width: 1.5; transition: stroke 0.25s, opacity 0.25s; }
+  .sl.on { stroke: var(--yellow-bg); }
+  .sl.off { stroke: #333; stroke-dasharray: 3 4; opacity: 0.45; }
+  .sn circle { fill: #1c1c1c; stroke: #444; stroke-width: 1.5; transition: stroke 0.25s, opacity 0.25s; }
+  .sn text { fill: #eee; font: 500 10.5px/1 var(--mono); text-anchor: middle; }
+  .sn.on circle { stroke: #fff; }
+  .sn.off { opacity: 0.28; }
+  .swarm-note { margin: 0; font-size: 11.5px; color: #9a9a9a; }
+
+  /* 08 · BlueprintOS */
+  .bp-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .bp-steps li {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--sheet);
+    border: 1px solid var(--hair);
+    font-size: 13px;
+  }
+  .bp-steps .mono { font-size: 11px; color: var(--blue); }
+  .bp-steps strong { font-weight: 400; }
+
+  @keyframes tileIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @media (max-width: 1080px) {
+    .masonry { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 680px) {
+    .masonry { grid-template-columns: 1fr; }
+  }
+</style>

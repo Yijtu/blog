@@ -85,8 +85,25 @@ const workStripNames = works
           </div>
         </a>
 
-        <!-- 03 · 作品（大行程横扫 Works 全部字母 + 反色透镜 + 作品清单） -->
-        <a class="slot" href="/works" data-index="2" data-label="Works">
+        <!-- 03 · Craft（深墨展板 + 超巨白字 Craft 视差横扫 → 进入 3 列全宽交互展厅） -->
+        <a class="slot" href="/craft" data-index="2" data-label="Craft">
+          <span class="label">Craft · 交互实验</span>
+          <div class="artboard">
+            <div class="sheet c-craft">
+              <div class="craft-grid" aria-hidden="true"></div>
+              <div class="slide-track" data-slide="560" data-base="-140">
+                <div class="giant-en">Craft</div>
+              </div>
+              <div class="craft-foot mono">
+                <span>DAG · BAYES · EVAL · SWARM · RECAP</span>
+                <span>08 INTERACTIVE LABS →</span>
+              </div>
+            </div>
+          </div>
+        </a>
+
+        <!-- 04 · 作品（大行程横扫 Works 全部字母 + 反色透镜 + 作品清单） -->
+        <a class="slot" href="/works" data-index="3" data-label="Works">
           <span class="label">Works · {works.length} 个作品</span>
           <div class="artboard">
             <div class="sheet c-works" id="worksSheet">
@@ -102,8 +119,8 @@ const workStripNames = works
           </div>
         </a>
 
-        <!-- 04 · 想法（底层大行程滑动 IDEAS 水印 + 前景真实动态星群） -->
-        <a class="slot" href="/ideas" data-index="3" data-label="Ideas">
+        <!-- 05 · 想法（底层大行程滑动 IDEAS 水印 + 前景真实动态星群） -->
+        <a class="slot" href="/ideas" data-index="4" data-label="Ideas">
           <span class="label">Ideas · 数字花园</span>
           <div class="artboard">
             <div class="sheet c-ideas" id="ideasSheet">
@@ -121,8 +138,8 @@ const workStripNames = works
           </div>
         </a>
 
-        <!-- 05 · 日志（底层滑动年份 + 滑动手写红笔迹 Log + 52 周物理红弦） -->
-        <a class="slot" href="/log" data-index="4" data-label="Field Log">
+        <!-- 06 · 日志（底层滑动年份 + 滑动手写红笔迹 Log + 52 周物理红弦） -->
+        <a class="slot" href="/log" data-index="5" data-label="Field Log">
           <span class="label">Field Log · 生活与记录</span>
           <div class="artboard">
             <div class="sheet c-log" id="logSheet">
@@ -165,8 +182,8 @@ const workStripNames = works
           </div>
         </a>
 
-        <!-- 06 · 关于 / 简历（克莱因蓝 3 层视差模块 + 真实履历） -->
-        <a class="slot" href="/about" data-index="5" data-label="About / CV">
+        <!-- 07 · 关于 / 简历（克莱因蓝 3 层视差模块 + 真实履历） -->
+        <a class="slot" href="/about" data-index="6" data-label="About / CV">
           <span class="label">About / CV · 简历</span>
           <div class="artboard">
             <div class="sheet c-cv" id="cvSheet">
@@ -200,8 +217,8 @@ const workStripNames = works
           </div>
         </a>
 
-        <!-- 07 · 联系（底层大行程滑动 HELLO + 四角真实链接 + 复制邮箱） -->
-        <div class="slot" data-index="6" data-label="Contact">
+        <!-- 08 · 联系（底层大行程滑动 HELLO + 四角真实链接 + 复制邮箱） -->
+        <div class="slot" data-index="7" data-label="Contact">
           <span class="label">Contact · 联系</span>
           <div class="artboard">
             <div class="sheet c-contact">
@@ -224,8 +241,8 @@ const workStripNames = works
           </div>
         </div>
 
-        <!-- 08 · 工程方法论公式（满版亮黄 + 4 行阶梯错层滑入对齐） -->
-        <div class="slot" data-index="7" data-label="Formula">
+        <!-- 09 · 工程方法论公式（满版亮黄 + 3 行阶梯错层滑入对齐） -->
+        <div class="slot" data-index="8" data-label="Formula">
           <span class="label">Formula · 工程观</span>
           <div class="artboard">
             <div class="sheet c-motto">
@@ -404,7 +421,7 @@ const workStripNames = works
         const inside = mx >= r.left && mx <= r.right && my >= r.top && my <= r.bottom;
         const pmx = ((mx - r.left) / r.width) * 1200;
         const pmy = ((my - r.top) / r.height) * 720;
-        const cardDelta = mobile.matches ? 0 : clamp(3 - pos, -1.5, 1.5);
+        const cardDelta = mobile.matches ? 0 : clamp(4 - pos, -1.5, 1.5);
 
         const dark = isDarkMode();
         const debug = document.body.classList.contains('debug');
@@ -716,10 +733,10 @@ const workStripNames = works
           if (moved) { e.preventDefault(); return; }
           if (mobile.matches || (e.target as HTMLElement).closest('.c-contact')) return;
           // 点击 Ideas 节点或 Field Log 有记录的波峰直达对应文章；其余直接跟随 <a> 进入内页
-          if (i === 3 && activeIdea >= 0 && nodes[activeIdea]?.id) {
+          if (i === 4 && activeIdea >= 0 && nodes[activeIdea]?.id) {
             e.preventDefault();
             location.href = `/ideas/${nodes[activeIdea].id}`;
-          } else if (i === 4 && activeLogEntry?.id) {
+          } else if (i === 5 && activeLogEntry?.id) {
             e.preventDefault();
             location.href = `/log/${activeLogEntry.id}`;
           }
@@ -950,7 +967,41 @@ const workStripNames = works
   .c-now .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); flex: 0 0 auto; box-shadow: 0 0 0 6px #00af3f24; }
   .c-now .clock { font-family: var(--mono); color: var(--muted); font-size: 17px; margin-left: 8px; }
 
-  /* 03 · Works */
+  /* 03 · Craft 深墨展板 */
+  .c-craft { background: #101010; color: #f5f5f5; }
+  .c-craft .craft-grid {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1.5px, transparent 1.5px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+  .c-craft .slide-track { position: absolute; inset: 0; display: flex; align-items: center; will-change: transform; }
+  .c-craft .giant-en {
+    font-family: var(--display);
+    font-size: 560px;
+    font-weight: 400;
+    line-height: 0.85;
+    letter-spacing: -0.055em;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    white-space: nowrap;
+    color: #f5f5f5;
+  }
+  .c-craft .craft-foot {
+    position: absolute;
+    left: 52px;
+    right: 52px;
+    bottom: 36px;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    font-size: 18px;
+    color: rgba(255, 255, 255, 0.56);
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  /* 04 · Works */
   .c-works .slide-track { position: absolute; inset: 0; display: flex; align-items: center; will-change: transform; }
   .c-works .giant-en {
     font-family: var(--display);

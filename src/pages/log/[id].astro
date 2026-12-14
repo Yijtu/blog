@@ -29,7 +29,13 @@ const { Content } = await render(entry);
   section="log"
   backHref="/log"
   backLabel="全部日志"
+  showProgress={true}
 >
+  <svg slot="kicker" class="hand-kicker" width="110" height="32" viewBox="0 0 110 32" aria-hidden="true">
+    <path pathLength="1" d="M 6 6 C 4 14, 3 20, 2 25 C 9 24, 16 23, 22 22" />
+    <path pathLength="1" style="animation-delay:.18s" d="M 35 14 C 28 14, 24 19, 25 23 C 27 27, 34 26, 37 21 C 39 17, 37 14, 35 14" />
+    <path pathLength="1" style="animation-delay:.34s" d="M 52 14 C 46 14, 42 18, 43 22 C 45 25, 50 23, 52 18 C 52 23, 51 28, 48 30 C 45 31, 41 31, 39 29" />
+  </svg>
   <div slot="meta" class="meta mono">
     <span>{formatDate(entry.data.date)}</span>
     <span>· {LOG_KIND[entry.data.kind]}</span>
@@ -63,6 +69,23 @@ const { Content } = await render(entry);
 </PageLayout>
 
 <style>
+  .hand-kicker {
+    display: block;
+    margin-bottom: 10px;
+  }
+  .hand-kicker path {
+    fill: none;
+    stroke: var(--red);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: writeIn 0.85s var(--ease) forwards;
+  }
+  @keyframes writeIn {
+    to { stroke-dashoffset: 0; }
+  }
   .meta {
     margin-top: 14px;
     display: flex;

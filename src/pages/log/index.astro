@@ -1,203 +1,279 @@
 ---
 import { getCollection } from 'astro:content';
-import PageLayout from '../../layouts/PageLayout.astro';
-import { LOG_KIND, formatShortDate, getWeekOfYear } from '../../utils/format';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SubMinimap from '../../components/SubMinimap.astro';
+import { profile } from '../../data/profile';
+import { LOG_KIND, formatDate } from '../../utils/format';
 
 const logs = (await getCollection('log', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime()
 );
 
-const byYear = logs.reduce<Map<number, typeof logs>>((acc, entry) => {
-  const year = entry.data.date.getFullYear();
-  acc.set(year, [...(acc.get(year) ?? []), entry]);
-  return acc;
-}, new Map());
+// 原创手写风格数字与 # 符号路径（每个字形占 130×200 逻辑格，任意篇数自动拼接成巨幅红墨手写序号）
+const GLYPHS: Record<string, string[]> = {
+  '#': [
+    'M 42 36 C 36 86, 30 132, 24 176',
+    'M 88 32 C 82 82, 76 128, 70 174',
+    'M 14 82 C 48 79, 82 76, 114 72',
+    'M 10 130 C 44 127, 78 123, 110 120',
+  ],
+  '0': ['M 68 28 C 28 32, 14 88, 22 138 C 30 178, 86 184, 102 136 C 116 92, 102 26, 68 28'],
+  '1': ['M 36 58 C 52 44, 64 34, 72 24 C 70 76, 68 128, 66 176'],
+  '2': ['M 24 62 C 36 28, 96 22, 100 58 C 104 94, 48 126, 20 172 C 54 169, 86 167, 112 166'],
+  '3': ['M 26 48 C 46 24, 98 26, 98 58 C 98 84, 72 96, 52 100 C 86 102, 108 124, 96 154 C 84 180, 38 180, 20 162'],
+  '4': ['M 82 26 C 62 66, 38 104, 18 126 C 52 124, 86 122, 114 120', 'M 86 24 C 84 74, 82 126, 80 176'],
+  '5': ['M 100 30 C 74 31, 48 33, 30 35 C 28 58, 26 82, 25 100 C 56 84, 106 94, 102 138 C 98 174, 48 182, 20 164'],
+  '6': ['M 92 32 C 52 44, 20 96, 24 142 C 28 178, 84 182, 100 148 C 112 118, 76 92, 34 114'],
+  '7': ['M 20 34 C 54 31, 86 29, 108 28 C 84 78, 60 128, 44 176'],
+  '8': ['M 66 96 C 32 86, 26 42, 64 30 C 100 26, 104 72, 66 96 C 24 112, 18 164, 62 174 C 106 178, 112 122, 66 96'],
+  '9': ['M 96 76 C 90 36, 36 28, 24 66 C 16 96, 52 114, 94 86 C 88 124, 74 156, 48 178'],
+};
 
-const weekMap = new Map<number, (typeof logs)[number]>();
-logs.forEach((entry) => {
-  const w = getWeekOfYear(entry.data.date);
-  if (!weekMap.has(w)) weekMap.set(w, entry);
+// 原创有机云影轮廓（每篇按索引轻微旋转变形）
+const BLOBS = [
+  'M 210 18 C 390 2, 650 28, 770 112 C 836 164, 842 276, 782 328 C 680 388, 370 392, 152 352 C 36 330, -8 242, 14 152 C 36 66, 102 26, 210 18 Z',
+  'M 164 26 C 340 -6, 610 14, 756 96 C 846 146, 838 264, 764 334 C 668 394, 324 384, 128 344 C 16 318, -12 224, 24 134 C 54 62, 92 38, 164 26 Z',
+  'M 248 12 C 440 4, 682 40, 788 126 C 844 176, 826 294, 752 342 C 632 396, 344 388, 140 340 C 28 310, -4 218, 20 138 C 46 58, 134 16, 248 12 Z',
+];
+
+const total = logs.length;
+const items = logs.map((entry, idx) => {
+  const label = `#${total - idx}`;
+  const chars = [...label];
+  const width = chars.length * 124 + 20;
+  const rot = ((idx % 3) - 1) * 2.4;
+  return {
+    entry,
+    label,
+    chars,
+    width,
+    rot,
+    blob: BLOBS[idx % BLOBS.length],
+  };
 });
-const weeks = Array.from({ length: 52 }, (_, i) => ({
-  week: i + 1,
-  entry: weekMap.get(i + 1),
-}));
-const kinds = [...new Set(logs.map((l) => l.data.kind))];
 ---
 
-<PageLayout
-  title="日志"
-  subtitle="周记、月记与日常切片，按时间倒序排列。"
-  section="log"
+<BaseLayout
+  title={`Field Log — ${profile.name}`}
+  description="陈世杰 (Yijtu) 生活记录、周记与随笔画卷。"
+  bodyClass="notes-body"
 >
-  <!-- 52 周极简红线脉冲条（呼应首页 Field Log 琴弦） -->
-  <div class="pulse-wrap" aria-label="52 周记录脉冲">
-    <div class="pulse-head mono">
-      <span>2026 PULSE</span>
-      <span>{logs.length} ENTRIES / 52 WEEKS</span>
-    </div>
-    <div class="pulse-bars">
-      {weeks.map(({ week, entry }) =>
-        entry ? (
-          <a
-            href={`/log/${entry.id}`}
-            class="bar active"
-            title={`W${String(week).padStart(2, '0')} · ${entry.data.title}`}
-            aria-label={`第 ${week} 周：${entry.data.title}`}
-          />
-        ) : (
-          <span class="bar" title={`W${String(week).padStart(2, '0')}`} />
-        )
-      )}
-    </div>
+  <div class="vfade top no-print" aria-hidden="true"></div>
+  <div class="vfade bottom no-print" aria-hidden="true"></div>
+
+  <div class="fixed-minimap no-print">
+    <SubMinimap active="log" />
   </div>
 
-  {kinds.length > 1 && (
-    <div class="filters" role="tablist" aria-label="按类型筛选日志">
-      <button type="button" class="pill active" data-kind="all">全部 ({logs.length})</button>
-      {kinds.map((k) => (
-        <button type="button" class="pill" data-kind={k}>
-          {LOG_KIND[k]} ({logs.filter((l) => l.data.kind === k).length})
-        </button>
-      ))}
-    </div>
-  )}
+  <!-- 左上角极轻静谧角标（参考 rauno.me/notes） -->
+  <p class="notes-label no-print">{profile.handle}’s Field Log</p>
 
-  {[...byYear.entries()].map(([year, items]) => (
-    <section class="year-group">
-      <h2 class="mono">{year}</h2>
-      <ul>
-        {items.map((entry) => (
-          <li data-kind={entry.data.kind}>
-            <a href={`/log/${entry.id}`}>
-              <span class="date mono">{formatShortDate(entry.data.date)}</span>
-              <span class="title">
-                {entry.data.title}
-                {entry.data.summary && <small>{entry.data.summary}</small>}
-              </span>
-              <span class="kind mono">{LOG_KIND[entry.data.kind]}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
-  ))}
+  <main class="notes-root">
+    {items.map((it) => (
+      <a class="notes-item" href={`/log/${it.entry.id}`} aria-label={`${it.label} ${it.entry.data.title}`}>
+        <div class="notes-stage">
+          <!-- 悬停浮现超大有机浅灰云块 -->
+          <svg class="notes-blob" viewBox="0 0 840 390" fill="none" aria-hidden="true">
+            <path d={it.blob} transform={`rotate(${it.rot} 420 195)`} />
+          </svg>
 
-  <script is:inline>
-    (() => {
-      const btns = [...document.querySelectorAll('.filters .pill')];
-      const items = [...document.querySelectorAll('.year-group li')];
-      btns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const k = btn.getAttribute('data-kind');
-          btns.forEach((b) => b.classList.toggle('active', b === btn));
-          items.forEach((li) => {
-            li.hidden = k !== 'all' && li.getAttribute('data-kind') !== k;
-          });
-        });
-      });
-    })();
-  </script>
-</PageLayout>
+          <!-- 巨幅手写正红序号 -->
+          <svg
+            class="notes-number"
+            viewBox={`0 0 ${it.width} 210`}
+            style={`width: calc(var(--unit) * ${it.width})`}
+            fill="none"
+            aria-hidden="true"
+          >
+            {it.chars.map((ch, ci) => (
+              <g transform={`translate(${ci * 124 + 6}, 6)`}>
+                {(GLYPHS[ch] ?? []).map((d) => (
+                  <path d={d} />
+                ))}
+              </g>
+            ))}
+          </svg>
+
+          <!-- 极克制标题与日期（平时极淡若隐若现，悬停即刻清晰） -->
+          <div class="notes-caption">
+            <strong>{it.entry.data.title}</strong>
+            <span class="mono">
+              {formatDate(it.entry.data.date)} · {LOG_KIND[it.entry.data.kind]}
+            </span>
+          </div>
+        </div>
+      </a>
+    ))}
+  </main>
+</BaseLayout>
+
+<style is:global>
+  body.notes-body {
+    background: var(--sheet);
+  }
+</style>
 
 <style>
-  .pulse-wrap {
-    margin-bottom: 32px;
-    padding: 14px 16px;
-    background: var(--sheet);
-    border: 1px solid var(--hair);
+  .vfade {
+    position: fixed;
+    left: 0;
+    width: 100%;
+    height: 76px;
+    pointer-events: none;
+    z-index: 20;
+    backdrop-filter: blur(1px);
   }
-  .pulse-head {
-    display: flex;
-    justify-content: space-between;
-    font-size: 11px;
+  .vfade.top {
+    top: 0;
+    background: linear-gradient(to bottom, var(--sheet) 26%, transparent);
+  }
+  .vfade.bottom {
+    bottom: 0;
+    height: 52px;
+    background: linear-gradient(to top, var(--sheet) 18%, transparent);
+  }
+
+  .fixed-minimap {
+    position: fixed;
+    top: 52px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 30;
+  }
+
+  .notes-label {
+    position: fixed;
+    top: 48px;
+    left: 48px;
+    z-index: 25;
+    margin: 0;
+    font-size: 15px;
+    letter-spacing: -0.01em;
     color: var(--muted);
-    letter-spacing: 0.04em;
-    margin-bottom: 12px;
   }
-  .pulse-bars {
+
+  /* 全屏巨幅红墨画卷（严格对标 rauno.me/notes 的 peek 视口节奏） */
+  .notes-root {
+    --vh: 100vh;
+    --blob-w: min(92vw, 1080px, calc(var(--vh) * 1.85));
+    --blob-h: calc(var(--blob-w) * 390 / 840);
+    --unit: calc(var(--blob-w) / 860);
+    --peek: calc(var(--blob-h) * 0.42);
+    position: relative;
+    overflow-x: hidden;
+  }
+  @supports (height: 100svh) {
+    .notes-root { --vh: 100svh; }
+  }
+
+  .notes-item {
     display: grid;
-    grid-template-columns: repeat(52, 1fr);
-    gap: 4px;
-    align-items: end;
-    height: 28px;
+    place-items: center;
+    height: var(--vh);
+    color: inherit;
+    text-decoration: none;
+    outline: none;
   }
-  .bar {
-    display: block;
-    height: 8px;
-    background: var(--hair);
-    transition: height 0.15s, background 0.15s;
+
+  .notes-item:not(:last-child) {
+    margin-bottom: calc(var(--blob-h) / 2 - var(--peek) - var(--vh) / 2);
   }
-  .bar.active {
-    height: 26px;
-    background: var(--red);
-  }
-  .bar.active:hover {
-    opacity: 0.75;
-  }
-  .filters {
+
+  .notes-stage {
+    position: relative;
     display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 28px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: var(--blob-w);
+    height: var(--blob-h);
   }
-  .pill {
-    padding: 5px 12px;
-    border: 1px solid var(--hair);
-    background: var(--sheet);
-    color: var(--muted);
-    font-size: 13px;
-    cursor: pointer;
-    transition: border-color 0.15s, color 0.15s;
+
+  .notes-blob {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transform: scale(0.97);
+    transition: opacity 0.16s ease, transform 0.35s var(--ease);
   }
-  .pill:hover,
-  .pill.active {
-    border-color: var(--fg);
+  .notes-blob path {
+    fill: color-mix(in srgb, var(--fg) 7%, transparent);
+  }
+
+  .notes-item:hover .notes-blob,
+  .notes-item:focus-visible .notes-blob {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .notes-number {
+    position: relative;
+    z-index: 1;
+    height: auto;
+    overflow: visible;
+    transition: transform 0.3s var(--ease);
+  }
+  .notes-number path {
+    stroke: var(--red);
+    stroke-width: 12;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .notes-item:hover .notes-number {
+    transform: scale(1.03);
+  }
+
+  .notes-caption {
+    position: relative;
+    z-index: 1;
+    margin-top: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    text-align: center;
+    opacity: 0.36;
+    transform: translateY(4px);
+    transition: opacity 0.2s ease, transform 0.28s var(--ease);
+  }
+
+  .notes-caption strong {
+    font-size: 15px;
+    font-weight: 500;
     color: var(--fg);
   }
-  .year-group {
-    margin-bottom: 44px;
-  }
-  h2 {
-    margin: 0 0 12px;
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--muted);
-    letter-spacing: 0.06em;
-  }
-  ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    border-top: 1px solid var(--hair);
-  }
-  li {
-    border-bottom: 1px solid var(--hair);
-  }
-  a {
-    display: grid;
-    grid-template-columns: 64px 1fr auto;
-    gap: 16px;
-    align-items: baseline;
-    padding: 16px 0;
-  }
-  a:hover .title {
-    color: var(--red);
-  }
-  .date,
-  .kind {
-    font-size: 12.5px;
+
+  .notes-caption span {
+    font-size: 12px;
     color: var(--muted);
   }
-  .title {
-    font-size: 15.5px;
-    transition: color 0.15s;
+
+  .notes-item:hover .notes-caption,
+  .notes-item:focus-visible .notes-caption {
+    opacity: 1;
+    transform: none;
   }
-  .title small {
-    display: block;
-    margin-top: 4px;
-    font-size: 13.5px;
-    color: var(--muted);
-    line-height: 1.55;
+
+  @media (max-width: 760px) {
+    .fixed-minimap { top: 22px; }
+    .notes-label {
+      position: relative;
+      top: unset;
+      left: unset;
+      text-align: center;
+      margin: 76px auto 0;
+      font-size: 14px;
+    }
+    .notes-item {
+      height: 54svh;
+      margin-bottom: 0 !important;
+    }
+    .notes-caption {
+      opacity: 0.85;
+      transform: none;
+    }
   }
 </style>

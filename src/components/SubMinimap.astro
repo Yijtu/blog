@@ -1,0 +1,146 @@
+---
+interface Props {
+  active?: 'home' | 'now' | 'craft' | 'works' | 'ideas' | 'log' | 'about';
+}
+
+const { active = 'home' } = Astro.props;
+
+// 26 条极细刻度线，7 个镂空空间坐标块（与首页画布顺序一一对应）
+const stops = [
+  { key: 'home', label: 'Index', href: '/', tick: 0 },
+  { key: 'now', label: 'Now', href: '/now', tick: 4 },
+  { key: 'craft', label: 'Craft', href: '/craft', tick: 8 },
+  { key: 'works', label: 'Works', href: '/works', tick: 12 },
+  { key: 'ideas', label: 'Ideas', href: '/ideas', tick: 16 },
+  { key: 'log', label: 'Field Log', href: '/log', tick: 20 },
+  { key: 'about', label: 'CV', href: '/about', tick: 24 },
+] as const;
+
+const TOTAL_TICKS = 27;
+const hiddenTicks = new Set<number>();
+stops.forEach((s) => {
+  hiddenTicks.add(s.tick);
+  hiddenTicks.add(s.tick + 1);
+  hiddenTicks.add(s.tick + 2);
+});
+---
+
+<nav class="sub-minimap no-print" aria-label="空间刻度导航">
+  <div class="mm-rail">
+    <div class="mm-lines" aria-hidden="true">
+      {Array.from({ length: TOTAL_TICKS }, (_, i) => (
+        <i class:list={[{ faded: hiddenTicks.has(i) }]} />
+      ))}
+    </div>
+
+    {stops.map((s) => (
+      <a
+        href={s.href}
+        class:list={['mm-stop', { active: active === s.key }]}
+        style={`--pos:${s.tick}`}
+        aria-label={s.label}
+        aria-current={active === s.key ? 'page' : undefined}
+        data-tip={s.label}
+      />
+    ))}
+  </div>
+
+  <!-- 默认隐去保持极致纯粹，仅悬停任意坐标块时极轻浮现名称 -->
+  <div class="mm-caption mono" id="mmCaption" aria-hidden="true"></div>
+</nav>
+
+<script is:inline>
+  (() => {
+    const cap = document.getElementById('mmCaption');
+    if (!cap) return;
+    document.querySelectorAll('.mm-stop').forEach((el) => {
+      el.addEventListener('pointerenter', () => {
+        cap.textContent = el.getAttribute('data-tip') || '';
+        cap.classList.add('show');
+      });
+      el.addEventListener('pointerleave', () => {
+        cap.classList.remove('show');
+      });
+    });
+  })();
+</script>
+
+<style>
+  .sub-minimap {
+    --step: 9px;
+    --bar-h: 17px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    user-select: none;
+  }
+
+  .mm-rail {
+    position: relative;
+    height: var(--bar-h);
+    display: flex;
+    align-items: center;
+  }
+
+  .mm-lines {
+    display: flex;
+    gap: 8px;
+  }
+
+  .mm-lines i {
+    width: 1px;
+    height: var(--bar-h);
+    background: var(--line);
+  }
+
+  .mm-lines i.faded {
+    opacity: 0;
+  }
+
+  .mm-stop {
+    position: absolute;
+    top: 0;
+    left: calc(var(--pos) * var(--step) - 3px);
+    width: 24px;
+    height: var(--bar-h);
+    border: 1px solid var(--line);
+    background: transparent;
+    transition: background 0.18s ease, border-color 0.18s ease;
+  }
+
+  .mm-stop:hover {
+    border-color: var(--fg);
+    background: color-mix(in srgb, var(--fg) 7%, transparent);
+  }
+
+  .mm-stop.active {
+    background: var(--yellow-bg);
+    border-color: var(--yellow-bg);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .mm-stop.active {
+      border-color: var(--yellow);
+    }
+  }
+  :global(:root[data-theme='dark']) .mm-stop.active {
+    border-color: var(--yellow);
+  }
+
+  .mm-caption {
+    font-size: 11px;
+    line-height: 1;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    min-height: 11px;
+    opacity: 0;
+    transform: translateY(-2px);
+    transition: opacity 0.15s ease, transform 0.2s var(--ease);
+  }
+
+  .mm-caption.show {
+    opacity: 1;
+    transform: none;
+  }
+</style>

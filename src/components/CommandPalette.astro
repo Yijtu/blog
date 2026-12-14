@@ -8,13 +8,15 @@ const ideas = (await getCollection('ideas', ({ data }) => !data.draft)).sort((a,
 const logs = (await getCollection('log', ({ data }) => !data.draft)).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 
 const items = [
-  { group: '导航', title: '画布首页', sub: '/', href: '/' },
+  { group: '导航', title: 'Index · 画布首页', sub: '/', href: '/' },
   { group: '导航', title: 'Now · 此刻在做', sub: '/now', href: '/now' },
+  { group: '导航', title: 'Craft · 交互工程展厅', sub: '/craft', href: '/craft' },
   { group: '导航', title: 'Works · 全部作品', sub: '/works', href: '/works' },
   { group: '导航', title: 'Ideas · 想法花园', sub: '/ideas', href: '/ideas' },
-  { group: '导航', title: 'Log · 生活与记录', sub: '/log', href: '/log' },
+  { group: '导航', title: 'Field Log · 日志画卷', sub: '/log', href: '/log' },
   { group: '导航', title: 'About / CV · 中文简历', sub: '/about', href: '/about' },
   { group: '导航', title: 'English CV · 英文简历', sub: '/about?lang=en', href: '/about?lang=en' },
+  { group: '导航', title: 'Admin · Pages CMS 写作后台', sub: '/admin', href: '/admin' },
   ...works.map((w) => ({
     group: '作品',
     title: w.data.title,
