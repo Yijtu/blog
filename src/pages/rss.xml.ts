@@ -11,7 +11,7 @@ const escapeXml = (s: string) =>
     .replace(/'/g, '&apos;');
 
 export const GET: APIRoute = async ({ site }) => {
-  const origin = (site?.toString() ?? 'https://yijtu.github.io').replace(/\/$/, '');
+  const origin = (site?.toString() ?? 'https://agenet.si').replace(/\/$/, '');
   const [ideas, logs, works] = await Promise.all([
     getCollection('ideas', ({ data }) => !data.draft),
     getCollection('log', ({ data }) => !data.draft),
