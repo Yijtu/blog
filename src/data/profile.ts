@@ -57,7 +57,7 @@ export const profile = {
   // 首页第 7 张卡片四角链接 & 页脚链接
   socials: [
     { label: 'GitHub', href: 'https://github.com/Yijtu', pos: 'tl' as const },
-    { label: 'Site', href: 'https://agenet.si', pos: 'tr' as const },
+    { label: 'Site', href: 'https://blog.agenet.si', pos: 'tr' as const },
     { label: '广州', href: '/now', pos: 'bl' as const },
     { label: 'CV', href: '/about', pos: 'br' as const },
   ],
